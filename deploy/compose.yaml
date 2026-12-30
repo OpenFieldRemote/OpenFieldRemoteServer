@@ -1,0 +1,22 @@
+# See docs/DEPLOY.md. Settings are in server.env next to this file.
+name: openfieldremote
+services:
+  server:
+    image: ghcr.io/openfieldremote/openfieldremoteserver:latest
+    env_file: server.env
+    # STUN, TURN and the limits per address need the real addresses and ports
+    # of the devices, so the container uses the machine's network directly.
+    network_mode: host
+    volumes:
+      - data:/var/lib/openfieldremote
+      # For a certificate from a public authority. User 65532 must be able to
+      # read the files.
+      #- /etc/openfieldremote/tls:/etc/openfieldremote/tls:ro
+    restart: unless-stopped
+    read_only: true
+    tmpfs: /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  data:

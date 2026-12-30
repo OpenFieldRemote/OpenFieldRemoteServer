@@ -1,0 +1,20 @@
+[Unit]
+Description=OpenFieldRemote server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=/etc/openfieldremote/env
+ExecStart=/opt/openfieldremote/openfield-server
+User=openfieldremote
+Group=openfieldremote
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/openfieldremote
+
+[Install]
+WantedBy=multi-user.target

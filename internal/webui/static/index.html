@@ -1,0 +1,1277 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0b1734">
+  <meta name="application-name" content="开野远程">
+  <title>开野远程 · OpenFieldRemote</title>
+  <link rel="manifest" href="/app.webmanifest">
+  <link rel="icon" href="/openfield-pwa.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/openfield-pwa-192.png">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/web.css">
+  <link rel="stylesheet" href="/web_account.css">
+  <script src="/web_language.js" defer></script>
+  <script src="/web_account.js" defer></script>
+  <script src="/web.js" defer></script>
+</head>
+<body data-app-view="devices">
+  <div class="web" id="web"></div>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="主导航">
+      <a class="brand" href="/" aria-label="开野远程首页">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span></span>
+        <span class="brand-copy"><strong>开野远程</strong><small>OPENFIELDREMOTE</small></span>
+      </a>
+
+      <nav class="nav-list">
+        <button class="nav-item is-active" type="button" data-view="devices">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg>
+          <span>我的设备</span>
+        </button>
+        <button class="nav-item" type="button" data-view="assist" data-roles="owner admin member">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7L21 20"></path><path d="M8 12h8M12 8v8"></path></svg>
+          <span>远程协助</span>
+        </button>
+        <button class="nav-item" type="button" data-view="history" data-roles="owner admin member auditor">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5M12 7v5l3 2"></path></svg>
+          <span>连接记录</span>
+        </button>
+        <button class="nav-item" type="button" data-view="settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.6v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"></path></svg>
+          <span>设置</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <a class="nav-item" data-roles="owner admin" href="/admin/"><span>服务器管理</span></a>
+        <button class="profile" id="profile-button" type="button" title="打开账号中心" aria-haspopup="dialog" aria-controls="account-center" aria-expanded="false">
+          <span class="profile-avatar" id="profile-avatar">开</span>
+          <span><strong id="profile-name">本地账号</strong><small id="server-version">正在连接服务…</small></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+        </button>
+      </div>
+    </aside>
+
+    <section class="account-center" id="account-center" role="dialog" aria-modal="false" aria-labelledby="account-center-title" aria-describedby="account-center-boundary" tabindex="-1" hidden>
+      <header class="account-center-header">
+        <span class="profile-avatar account-center-avatar" id="account-center-avatar">开</span>
+        <div><strong id="account-center-title">本地账号</strong><small id="account-center-principal">正在读取身份…</small></div>
+        <button class="account-center-close" id="account-center-close" type="button" aria-label="关闭账号中心">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+        </button>
+      </header>
+      <div class="account-center-instance"><span>当前自托管实例</span><strong id="account-center-instance">开野远程</strong></div>
+      <div class="account-center-security" id="account-center-security" aria-live="polite">
+        <span>账号保护</span><strong id="account-center-security-status">正在读取</strong><small id="account-center-security-note">等待服务端聚合结果</small>
+      </div>
+      <dl class="account-center-facts" aria-label="账号登录状态摘要">
+        <div><dt>登录设备</dt><dd id="account-center-login-devices">正在读取</dd></div>
+        <div><dt>绑定远控</dt><dd id="account-center-remote-connections">正在读取</dd></div>
+      </dl>
+      <section class="account-center-access" id="account-center-access" role="note" aria-labelledby="account-center-access-title" aria-describedby="account-center-access-boundary">
+        <div><span id="account-center-access-title">当前访问边界</span><strong id="account-center-access-role">正在计算</strong></div>
+        <dl aria-label="当前账号有效访问摘要">
+          <div><dt>设备目录</dt><dd id="account-center-access-directory">正在计算</dd></div>
+          <div><dt>远控入口</dt><dd id="account-center-access-remote">正在计算</dd></div>
+          <div><dt>设置管理</dt><dd id="account-center-access-settings">正在计算</dd></div>
+        </dl>
+        <p id="account-center-access-boundary">这里只解释中心账号上限，不建立 Host 信任或单次会话授权。</p>
+      </section>
+      <details class="account-center-service" id="account-center-service" aria-describedby="account-center-service-boundary account-center-service-integration-boundary account-center-relay-pool-boundary account-center-relay-selection-boundary account-center-relay-runtime-boundary account-center-relay-monitor-boundary account-center-relay-agent-monitor-boundary account-center-relay-viewer-monitor-boundary account-center-relay-evidence-matrix-boundary account-center-relay-monitor-alert-boundary account-center-relay-operations-notification-boundary account-center-relay-probe-boundary account-center-relay-data-plane-probe-boundary account-center-relay-viewer-data-plane-probe-boundary account-center-relay-probe-history-boundary">
+        <summary><span><strong id="account-center-service-title">服务与数据边界</strong><small id="account-center-service-preview">正在计算</small></span><em id="account-center-service-label">正在计算</em></summary>
+        <div class="account-center-service-body">
+          <dl aria-label="当前账号服务与数据摘要">
+            <div><dt>服务归属</dt><dd id="account-center-service-owner">正在计算</dd></div>
+            <div><dt>文件内容</dt><dd id="account-center-service-files">正在计算</dd></div>
+            <div><dt>内置计费</dt><dd id="account-center-service-billing">正在计算</dd></div>
+            <div><dt>数据落点</dt><dd id="account-center-service-residency">正在计算</dd></div>
+			<div><dt>可选接入</dt><dd id="account-center-service-integrations">正在计算</dd></div>
+			<div data-roles="owner admin"><dt>活动中继节点</dt><dd id="account-center-relay-pool" aria-live="polite">正在读取</dd></div>
+			<div data-roles="owner admin"><dt>中继运行保护</dt><dd id="account-center-relay-runtime" aria-live="polite">正在读取</dd></div>
+			<div data-roles="owner admin"><dt>周期健康证据</dt><dd id="account-center-relay-monitor-title" aria-live="polite">正在读取</dd></div>
+			<div data-roles="owner admin"><dt>Agent 视角证据</dt><dd id="account-center-relay-agent-monitor-title" aria-live="polite">正在读取</dd></div>
+			<div data-roles="owner admin"><dt>Viewer 视角证据</dt><dd id="account-center-relay-viewer-monitor-title" aria-live="polite">正在读取</dd></div>
+			<div data-roles="owner admin"><dt>三视角证据核对</dt><dd id="account-center-relay-evidence-matrix-title" aria-live="polite">正在读取</dd></div>
+			<div data-roles="owner admin"><dt>周期告警</dt><dd id="account-center-relay-monitor-alert-title" aria-live="polite">正在读取</dd></div>
+			<div data-roles="owner admin"><dt>外部运维通知</dt><dd id="account-center-relay-operations-notification-title" aria-live="polite">正在读取</dd></div>
+			<div data-roles="owner admin"><dt>人工检查样本</dt><dd id="account-center-relay-probe-history-title" aria-live="polite">正在读取</dd></div>
+          </dl>
+          <p id="account-center-service-boundary">这里只说明开野远程的产品边界，不替代部署审计或合规评估。</p>
+		  <p id="account-center-service-integration-boundary">“已配置”只说明当前 Server 声明启用了该类接入，不证明提供方健康、正在被会话使用或拥有 Host/会话授权。</p>
+		  <p id="account-center-relay-pool-boundary" data-roles="owner admin">正在读取显式 Relay Provider 池；页面不会根据运行状态猜测活动节点。</p>
+		  <div class="account-center-relay-selection" data-roles="owner admin" role="group" aria-labelledby="account-center-relay-selection-title">
+			<label for="account-center-relay-selection"><span id="account-center-relay-selection-title">新会话使用节点</span><select id="account-center-relay-selection" aria-describedby="account-center-relay-selection-boundary" disabled><option>正在读取</option></select></label>
+			<button id="account-center-relay-selection-apply" type="button" aria-describedby="account-center-relay-selection-boundary" disabled>切换活动节点</button>
+			<strong id="account-center-relay-selection-status" role="status" aria-live="polite">尚未选择其他节点</strong>
+		  </div>
+		  <p id="account-center-relay-selection-boundary" data-roles="owner admin">需要近期身份确认。切换只影响之后的新建、重协商、恢复与凭据续期，不主动断开当前会话；系统绝不根据检查样本、熔断或错误自动故障转移。</p>
+		  <p id="account-center-relay-runtime-boundary" data-roles="owner admin">运行状态仅读取当前 Server 的被动熔断观察，不触发 Provider 探测。</p>
+		  <ol class="account-center-relay-probe-history" id="account-center-relay-monitor-windows" data-roles="owner admin" aria-label="周期中继健康窗口" hidden></ol>
+		  <ol class="account-center-relay-probe-history" id="account-center-relay-monitor-events" data-roles="owner admin" aria-label="最近周期中继样本" hidden></ol>
+		  <p id="account-center-relay-monitor-boundary" data-roles="owner admin">周期监控默认关闭；启用后也只生成当前 Server 网络位置的持久证据，不会自动切换 Provider。</p>
+		  <ol class="account-center-relay-probe-history" id="account-center-relay-agent-monitor-windows" data-roles="owner admin" aria-label="Agent 视角中继健康窗口" hidden></ol>
+		  <ol class="account-center-relay-probe-history" id="account-center-relay-agent-monitor-events" data-roles="owner admin" aria-label="最近 Agent 视角中继样本" hidden></ol>
+		  <p id="account-center-relay-agent-monitor-boundary" data-roles="owner admin">只显示已由 Host 本机同意的匿名 Agent 网络视角，不显示设备列表，也不与 Server SLO 混算。</p>
+		  <ol class="account-center-relay-probe-history" id="account-center-relay-viewer-monitor-windows" data-roles="owner admin" aria-label="Viewer 视角中继健康窗口" hidden></ol>
+		  <ol class="account-center-relay-probe-history" id="account-center-relay-viewer-monitor-events" data-roles="owner admin" aria-label="最近 Viewer 视角中继样本" hidden></ol>
+		  <div class="account-center-relay-selection" data-roles="owner admin" role="group" aria-labelledby="account-center-relay-viewer-monitor-policy-title">
+			<label for="account-center-relay-viewer-monitor-policy"><span id="account-center-relay-viewer-monitor-policy-title">本页贡献频率</span><select id="account-center-relay-viewer-monitor-policy" aria-describedby="account-center-relay-viewer-monitor-boundary"><option value="off">关闭</option><option value="low">低频 · 4 小时间隔</option><option value="standard">标准 · 1 小时间隔</option></select></label>
+			<button id="account-center-relay-viewer-monitor-apply" type="button" aria-describedby="account-center-relay-viewer-monitor-boundary">应用本页策略</button>
+			<strong id="account-center-relay-viewer-monitor-local-status" role="status" aria-live="polite">每次打开默认关闭</strong>
+		  </div>
+		  <p id="account-center-relay-viewer-monitor-boundary" data-roles="owner admin">只在本账号中心前台可见且窗口聚焦时运行；开启需要近期认证，能力仅留在本页内存并在 8 小时、刷新、退出或换号时失效。身份无关的本机预算与 Server 独立预算都会先限流；结果不与 Server SLO 混算。</p>
+		  <ol class="account-center-relay-probe-history" id="account-center-relay-evidence-matrix" data-roles="owner admin" aria-label="Server、Agent 与 Viewer 三视角证据核对" hidden></ol>
+		  <p id="account-center-relay-evidence-matrix-boundary" data-roles="owner admin">只核对三份已验证响应是否来自同一 Provider revision 以及各自证据是否充分；不合并分母、不创建新 SLO，也不建议或执行 Provider 切换。</p>
+		  <ol class="account-center-relay-probe-history" id="account-center-relay-monitor-alerts" data-roles="owner admin" aria-label="周期中继告警时间线" hidden></ol>
+		  <p id="account-center-relay-monitor-alert-boundary" data-roles="owner admin">状态转换由周期 Server 调度器持久化；刷新页面不会创建、解决或确认告警。</p>
+		  <p id="account-center-relay-operations-notification-boundary" data-roles="owner admin">默认关闭；页面只读交付状态，不能看到接收地址、触发测试、重放、确认、静音或自动切换 Provider。</p>
+		  <div class="account-center-relay-probe" data-roles="owner admin" role="group" aria-labelledby="account-center-relay-probe-title">
+			<button id="account-center-relay-probe" type="button" aria-describedby="account-center-relay-probe-boundary">运行一次合成检查</button>
+			<span id="account-center-relay-probe-title" aria-live="polite">尚未运行</span>
+		  </div>
+		  <p id="account-center-relay-probe-boundary" data-roles="owner admin">需要近期身份确认；会实际调用 Provider 并可能改变熔断状态，但不会创建 TURN allocation 或返回凭据。</p>
+		  <div class="account-center-relay-probe" data-roles="owner admin" role="group" aria-labelledby="account-center-relay-data-plane-probe-title">
+			<button id="account-center-relay-data-plane-probe" type="button" aria-describedby="account-center-relay-data-plane-probe-boundary">验证 TURN 数据面</button>
+			<span id="account-center-relay-data-plane-probe-title" aria-live="polite">尚未运行</span>
+		  </div>
+		  <p id="account-center-relay-data-plane-probe-boundary" data-roles="owner admin">高成本检查：从当前 Server 创建两个 TURN allocation 并回显随机数据，最多 20 秒且 5 分钟限频；会产生少量中继流量，但不返回凭据。</p>
+		  <div class="account-center-relay-probe" data-roles="owner admin" role="group" aria-labelledby="account-center-relay-viewer-data-plane-probe-title">
+			<button id="account-center-relay-viewer-data-plane-probe" type="button" aria-describedby="account-center-relay-viewer-data-plane-probe-boundary">从此浏览器验证 TURN</button>
+			<span id="account-center-relay-viewer-data-plane-probe-title" aria-live="polite">尚未运行</span>
+		  </div>
+		  <p id="account-center-relay-viewer-data-plane-probe-boundary" data-roles="owner admin">高成本检查：短期 TURN 凭据只进入此浏览器内存，由浏览器创建两个 relay-only allocation 并回显随机数据；结果是当前 Viewer 网络的一次自报告，不是安全证明。</p>
+		  <ol class="account-center-relay-probe-history" id="account-center-relay-probe-history" data-roles="owner admin" aria-label="最近人工中继检查" hidden></ol>
+		  <p id="account-center-relay-probe-history-boundary" data-roles="owner admin">这里只汇总当前实例审计中最近 7/30 天的人工检查样本，不是定时监控、真实用户会话或可用性 SLO。</p>
+        </div>
+      </details>
+      <p class="account-center-boundary" id="account-center-boundary">账号登录只证明你是谁；退出当前浏览器不会移除 Host。Viewer 控制身份、账号授权、本机信任和单次会话能力仍分别校验。</p>
+      <div class="account-center-actions">
+        <button type="button" data-account-center-target="security_overview">账号安全</button>
+        <button type="button" data-account-center-target="login_sessions">登录设备</button>
+        <button type="button" data-account-center-target="viewer_identity" data-roles="owner admin member">控制身份</button>
+        <button class="is-danger" id="account-center-logout" type="button">退出当前浏览器</button>
+      </div>
+    </section>
+
+    <section class="security-inbox" id="security-inbox" role="dialog" aria-modal="false" aria-labelledby="security-inbox-title" aria-describedby="security-inbox-boundary" tabindex="-1" hidden>
+      <header class="security-inbox-header">
+        <div><p class="eyebrow">SECURITY ACTIONS</p><h2 id="security-inbox-title">安全待办</h2></div>
+        <button class="security-inbox-close" id="security-inbox-close" type="button" aria-label="关闭安全待办">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+        </button>
+      </header>
+      <p class="security-inbox-summary" id="security-inbox-summary" aria-live="polite">正在读取有限安全投影…</p>
+      <ul class="security-inbox-list" id="security-inbox-list" aria-label="安全待办列表"></ul>
+      <div class="security-inbox-actions">
+        <button type="button" data-security-inbox-target="security_overview">账号安全</button>
+        <button type="button" data-security-inbox-target="history">全部记录</button>
+        <button class="security-review-button" id="security-review-button" type="button" disabled>没有新的可复核事件</button>
+      </div>
+      <p class="security-inbox-boundary" id="security-inbox-boundary">标记已复核只推进当前账号的服务端单调游标，不删除审计、不确认事件安全，也不隐藏之后提交的新事件；这里不是未读消息、风险评分或完整审计，不展示身份、IP、会话标识和凭据材料。</p>
+    </section>
+
+    <main class="main-content">
+      <section class="web-origin-strip" id="web-origin-strip" data-origin-state="checking" role="status" aria-live="polite" aria-atomic="true" aria-labelledby="web-origin-label" aria-describedby="web-origin-detail" hidden>
+        <div><span>OPENFIELD INSTANCE</span><strong id="web-origin-label">正在核验启动来源</strong><small id="web-origin-instance">尚未采用实例名称</small></div>
+        <code id="web-origin-value">--</code>
+        <p id="web-origin-detail">独立窗口不会用隐藏的离线状态替代当前来源。</p>
+      </section>
+      <section class="guest-invitation" id="guest-invitation" hidden aria-live="polite">
+        <span class="guest-invitation-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v5c0 5 3.4 8.2 8 10 4.6-1.8 8-5 8-10V6l-8-3Z"></path><path d="m9 12 2 2 4-4"></path></svg></span>
+        <div><p class="eyebrow">SIGNED GUEST INVITATION</p><h2>来自被控端的签名临时协助</h2><p>设备 <strong id="guest-device">--</strong> · <span id="guest-capabilities">正在验证权限</span> · 有效至 <time id="guest-expiry">--</time></p><small>邀请已在本浏览器本地验签，链接秘密已从地址栏清除；访客身份仅存于当前页面内存。</small></div>
+      </section>
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="workspace-context">DEVICE DIRECTORY</p>
+          <h1 id="workspace-title" tabindex="-1">管理与连接设备</h1>
+        </div>
+        <div class="topbar-actions">
+          <span class="security-pill" id="transport-pill"><i></i><span>检查传输安全</span></span>
+          <button class="account-center-mobile" id="account-center-mobile" type="button" aria-label="打开账号中心" aria-haspopup="dialog" aria-controls="account-center" aria-expanded="false">
+            <span class="profile-avatar" id="account-center-mobile-avatar">开</span>
+          </button>
+          <button class="icon-button" id="security-inbox-button" type="button" aria-label="打开安全待办" aria-haspopup="dialog" aria-controls="security-inbox" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path></svg>
+            <span class="security-inbox-indicator" id="security-inbox-indicator" aria-hidden="true" hidden></span>
+          </button>
+        </div>
+      </header>
+
+	  <section class="management-operation-problem" id="management-operation-problem" role="alert" tabindex="-1" hidden aria-labelledby="management-operation-problem-title" aria-describedby="management-operation-problem-detail management-operation-problem-code">
+		<div><span>MANAGEMENT OPERATION STATUS</span><strong id="management-operation-problem-title">管理操作未完成</strong><p id="management-operation-problem-detail">页面没有采用无法验证的管理状态。</p><code id="management-operation-problem-code">OF-MGMT-SERVICE-SERVICE-001</code></div>
+		<div class="management-operation-problem-actions"><button id="management-operation-problem-action" type="button">查看相关页面</button><button id="management-operation-problem-dismiss" type="button">关闭</button></div>
+	  </section>
+
+      <section class="hero-grid app-view-section is-view-hidden" data-app-view-section="assist" aria-label="快速连接">
+        <div class="hero-card">
+          <div class="hero-orbit orbit-one"></div>
+          <div class="hero-orbit orbit-two"></div>
+          <div class="hero-copy">
+            <span class="hero-badge"><i></i> 端到端加密 · 被控端说了算</span>
+            <h2>你的电脑，<br>不该被地点困住。</h2>
+            <p>从任何浏览器安全访问自己的设备。无需公网 IP。</p>
+            <div class="hero-metrics">
+              <div><strong id="online-count">0</strong><span>在线设备</span></div>
+              <div><strong>E2EE</strong><span>端到端加密</span></div>
+              <div><strong>SQLite</strong><span>本地持久化</span></div>
+            </div>
+          </div>
+          <div class="hero-visual" aria-hidden="true">
+            <div class="device-laptop">
+              <div class="laptop-camera"></div>
+              <div class="laptop-screen">
+                <div class="mini-top"><span></span><i></i></div>
+                <div class="mini-grid"><i></i><i></i><i></i><i></i></div>
+                <div class="mini-chart"><b></b><b></b><b></b><b></b><b></b></div>
+              </div>
+            </div>
+            <div class="device-phone"><i></i><div><span></span><b></b><b></b><b></b></div></div>
+            <span class="connection-wave wave-one"></span><span class="connection-wave wave-two"></span>
+          </div>
+        </div>
+
+        <form class="connect-card" id="connect-form" data-roles="owner admin member">
+          <div class="card-heading">
+            <div class="heading-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12h8M13 7l5 5-5 5"></path><path d="M18 4h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-2M6 20H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path></svg>
+            </div>
+          <div><h2 id="connect-title">连接远程设备</h2><p id="connect-description">临时协助使用一次性协助码</p></div>
+          </div>
+          <label for="device-id">设备 ID</label>
+          <div class="input-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg>
+            <input id="device-id" name="deviceId" autocomplete="off" placeholder="例如 studio-mac" required minlength="3" maxlength="64">
+          </div>
+          <label for="authorization-method">访问方式</label>
+          <div class="input-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3.4 8.2 8 10 4.6-1.8 8-5 8-10V6l-8-3Z"></path><path d="m9 12 2 2 4-4"></path></svg>
+            <select id="authorization-method"><option value="assistance">临时协助码</option><option value="device_trust">已信任控制设备（免码）</option></select>
+          </div>
+          <label for="access-code" id="access-code-label">临时协助码</label>
+          <div class="input-wrap" id="access-code-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"></path></svg>
+            <input id="access-code" name="accessCode" type="password" inputmode="numeric" autocomplete="one-time-code" placeholder="通常为 6 位，使用或到期后刷新" required minlength="4" maxlength="32" disabled>
+            <button class="reveal-button" id="reveal-code" type="button" aria-label="显示访问码" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg>
+            </button>
+          </div>
+          <section class="local-fingerprint-gate" id="local-fingerprint-gate" hidden aria-labelledby="local-fingerprint-title">
+            <div><strong id="local-fingerprint-title">首次连接：核对被控端设备指纹</strong><p>在被控电脑的开野远程本机控制中心查看六组指纹并录入。此页面不会显示预期值；验证成功后只在当前浏览器固定 Agent 公钥。</p></div>
+            <label for="local-device-fingerprint">被控端显示的指纹</label>
+            <input id="local-device-fingerprint" autocomplete="off" spellcheck="false" inputmode="text" maxlength="40" placeholder="XXXX XXXX XXXX XXXX XXXX XXXX">
+            <small id="local-fingerprint-status">尚未完成带外核对</small>
+          </section>
+          <fieldset class="connection-presets">
+            <legend>本次请求预设</legend>
+            <div class="connection-preset-buttons" role="group" aria-label="最小权限连接预设">
+              <button type="button" data-connection-preset="watch" aria-pressed="true"><strong>仅观看</strong><small>只请求屏幕</small></button>
+              <button type="button" data-connection-preset="control" aria-pressed="false"><strong>键鼠控制</strong><small>屏幕与输入</small></button>
+              <button type="button" data-connection-preset="collaborate" aria-pressed="false"><strong>日常协作</strong><small>再请求文本剪贴板</small></button>
+              <button type="button" data-connection-preset="files" aria-pressed="false"><strong>文件传输</strong><small>无画面 · 固定目录</small></button>
+              <button type="button" data-connection-preset="terminal" aria-pressed="false"><strong>命令终端</strong><small>无画面 · 高权限</small></button>
+              <button type="button" data-connection-preset="wake" aria-pressed="false"><strong>局域网唤醒</strong><small>无画面 · 本机白名单</small></button>
+              <button type="button" data-connection-preset="power" aria-pressed="false"><strong>关机或重启</strong><small>无画面 · 破坏性操作</small></button>
+            </div>
+            <p>预设只修改本次请求，不保存为账号或主机策略。文件和终端可以建立不采集画面的最小权限工具会话；系统声音仍必须伴随屏幕。唤醒只向在线助手请求其本机白名单，不会把 MAC 上传到账号云。</p>
+          </fieldset>
+          <div class="connect-options">
+            <label class="switch-row"><input id="screen-on-connect" type="checkbox" checked><span class="switch"><i></i></span><span>请求远程画面</span></label>
+            <label class="switch-row"><input id="control-on-connect" type="checkbox"><span class="switch"><i></i></span><span>请求键鼠控制（需被控端授权）</span></label>
+			<label class="switch-row"><input id="clipboard-on-connect" type="checkbox"><span class="switch"><i></i></span><span>请求文本剪贴板（需被控端授权）</span></label>
+			<label class="switch-row"><input id="files-on-connect" type="checkbox"><span class="switch"><i></i></span><span>请求文件传输（需被控端授权）</span></label>
+			<label class="switch-row"><input id="terminal-on-connect" type="checkbox"><span class="switch"><i></i></span><span>请求命令终端（高权限，需被控端授权）</span></label>
+			<label class="switch-row"><input id="audio-on-connect" type="checkbox"><span class="switch"><i></i></span><span>请求系统声音（不含麦克风，需被控端授权）</span></label>
+            <label class="switch-row"><input id="wake-on-connect" type="checkbox"><span class="switch"><i></i></span><span>请求局域网唤醒（高权限，仅本机白名单）</span></label>
+            <label class="switch-row"><input id="power-on-connect" type="checkbox"><span class="switch"><i></i></span><span>请求关机或重启（破坏性操作，需独立授权）</span></label>
+            <label class="transport-choice" for="transport-preference"><span>连接路径</span><select id="transport-preference"><option value="auto">自动（优先 P2P）</option><option value="relay">固定 Relay（排障）</option><option value="p2p">严格 P2P（不回退）</option></select></label>
+			<p class="form-note">这是 Viewer 本次选择；连接后会先通过 E2EE 与 Host 路径上限取交集。严格 P2P 只使用 Host/STUN 候选，失败即结束；策略或逐会话授权未收到时不会创建 WebRTC 或 ICE 候选。</p>
+          </div>
+          <section class="secure-runtime-status is-checking" id="secure-runtime-status" role="status" aria-live="polite" aria-atomic="true" tabindex="-1" aria-labelledby="secure-runtime-title" aria-describedby="secure-runtime-detail secure-runtime-code">
+            <div><span>SECURE RUNTIME</span><strong id="secure-runtime-title">正在检查安全运行环境</strong><p id="secure-runtime-detail">检查只使用本页临时测试数据；尚未读取协助码、创建控制身份或发起网络连接。</p><code id="secure-runtime-code">OF-VIEWER-RUNTIME-CHECKING</code></div>
+            <button id="secure-runtime-retry" type="button" hidden>重新检查环境</button>
+          </section>
+          <section class="connection-intent-preview" id="connection-intent-preview" role="status" aria-live="polite" aria-atomic="true" aria-labelledby="connection-intent-title">
+            <div class="connection-intent-heading"><span>CONNECTION REQUEST</span><strong id="connection-intent-title">连接前核对</strong></div>
+            <dl>
+              <div><dt>目标</dt><dd id="connection-intent-target">等待输入设备 ID</dd></div>
+              <div><dt id="connection-intent-scope-label">账号上限</dt><dd id="connection-intent-scope">等待授权目录确认</dd></div>
+              <div><dt>访问</dt><dd id="connection-intent-authorization">一次性协助</dd></div>
+              <div><dt>请求</dt><dd id="connection-intent-capabilities">屏幕观看</dd></div>
+              <div><dt>路径</dt><dd id="connection-intent-transport">自动选择，优先 P2P</dd></div>
+            </dl>
+            <p><strong id="connection-intent-risk">最小权限：仅观看</strong><span>这是待签署请求，不是已获授权；被控端仍可拒绝或只签署其中一部分。</span></p>
+          </section>
+          <button class="primary-button" id="connect-button" type="submit" disabled>
+            <span>确认并开始连接</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+          </button>
+          <section class="connection-preparation" id="connection-preparation" role="status" aria-live="polite" aria-atomic="true" aria-labelledby="connection-preparation-title" aria-describedby="connection-preparation-detail" hidden>
+            <div><span>CONNECTION PREPARATION</span><strong id="connection-preparation-title">正在准备已确认的请求</strong><p id="connection-preparation-detail">尚未创建远控会话或网络连接。</p></div>
+            <button id="cancel-connection-preparation" type="button">取消连接</button>
+          </section>
+          <section class="connection-guidance" id="connection-guidance" role="alert" tabindex="-1" hidden aria-labelledby="connection-guidance-title" aria-describedby="connection-guidance-detail connection-guidance-code">
+            <div class="connection-guidance-body">
+              <span>CONNECTION STATUS</span>
+              <strong id="connection-guidance-title">连接未建立</strong>
+              <p id="connection-guidance-detail">请检查连接信息后重试。</p>
+              <code id="connection-guidance-code">connection_rejected</code>
+              <dl class="connection-recovery-plan" id="connection-recovery-plan" hidden>
+                <div><dt>上次请求</dt><dd id="connection-recovery-request">--</dd></div>
+                <div><dt>旧会话材料</dt><dd id="connection-recovery-material">--</dd></div>
+                <div><dt>再次连接</dt><dd id="connection-recovery-next-step">--</dd></div>
+              </dl>
+            </div>
+            <div class="connection-guidance-actions">
+              <button id="connection-guidance-action" type="button">返回连接信息</button>
+              <button id="connection-recovery-restore" type="button" hidden>恢复非秘密设置</button>
+            </div>
+          </section>
+          <p class="form-note" id="authorization-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 12 2 2 4-4"></path><circle cx="12" cy="12" r="9"></circle></svg><span>协助码单次有效，使用、过期或主动刷新后不可复用</span></p>
+        </form>
+      </section>
+
+      <section class="devices-section app-view-section" data-app-view-section="devices">
+        <div class="section-heading">
+          <div><p class="eyebrow">YOUR DEVICES</p><div class="device-directory-title"><h2 id="device-directory-title">我的设备</h2><div class="device-view-tabs" role="tablist" aria-label="设备目录视图"><button class="is-active" type="button" role="tab" aria-selected="true" data-device-view="mine">我的设备</button><button type="button" role="tab" aria-selected="false" data-device-view="all">全部设备</button></div></div></div>
+          <div class="section-actions">
+            <span id="last-refresh">刚刚更新</span>
+            <button class="refresh-button" id="refresh-devices" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 5.3M20 4v7h-7"></path></svg>刷新</button>
+          </div>
+        </div>
+        <div class="device-directory-tools" role="search" aria-label="筛选设备目录">
+          <label class="device-search" for="device-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16.5 16.5 4 4"></path></svg><input id="device-search" type="search" aria-label="搜索设备" maxlength="120" placeholder="搜索名称、ID、分组或备注" autocomplete="off"></label>
+          <label class="device-group-filter" for="device-group-filter"><span>分组</span><select id="device-group-filter"><option value="">全部分组</option></select></label>
+          <span class="device-result-count" id="device-result-count">0 台设备</span>
+        </div>
+        <div class="device-directory-groups" id="device-grid" aria-live="polite"></div>
+        <div class="filtered-empty" id="filtered-empty" hidden>没有匹配当前搜索或分组的设备</div>
+        <div class="empty-state" id="empty-state">
+          <div class="empty-art" aria-hidden="true">
+            <span class="empty-ring"></span>
+            <svg viewBox="0 0 120 90"><rect x="18" y="14" width="84" height="56" rx="8"></rect><path d="M48 78h24M60 70v8"></path><circle cx="60" cy="42" r="12"></circle><path d="M60 35v14M53 42h14"></path></svg>
+          </div>
+          <h3>还没有在线设备</h3>
+          <p>在需要被控制的电脑上启动 Agent，它会自动出现在这里。</p>
+          <button type="button" id="show-command">查看启动命令</button>
+          <code id="agent-command">make demo # 临时协助码显示在 Agent 本地终端</code>
+        </div>
+      </section>
+
+      <section class="management-section app-view-section is-view-hidden" id="management-section" data-app-view-section="settings">
+        <div class="section-heading">
+          <div><p class="eyebrow">INSTANCE CONTROL</p><h2>账号与实例设置</h2></div>
+          <span class="management-note">所有数据保存在你的实例中</span>
+        </div>
+        <section class="settings-layer-overview" aria-labelledby="settings-layer-title">
+          <div class="settings-layer-heading">
+            <div><p class="eyebrow">AUTHORITY MAP</p><h3 id="settings-layer-title">四层设置与权威边界</h3></div>
+            <p>同名能力可能受多层约束；下游只能继续收紧，中心页面不会替被控端授权。</p>
+          </div>
+          <ol class="settings-layer-list">
+            <li class="settings-layer-card" id="settings-layer-deployment" data-settings-layer="deployment" data-layer-state="loading">
+              <span class="settings-layer-index" aria-hidden="true">01</span>
+              <div><small>部署全局</small><strong id="settings-layer-deployment-state">正在读取来源边界</strong><p>由实例运维者配置 TLS、可信代理和公开入口；这里只读展示，不在线改部署密钥。</p></div>
+              <button class="secondary-button" id="settings-layer-deployment-action" type="button" data-settings-layer-action="deployment">查看部署边界</button>
+            </li>
+            <li class="settings-layer-card" id="settings-layer-account" data-settings-layer="account" data-layer-state="loading">
+              <span class="settings-layer-index" aria-hidden="true">02</span>
+              <div><small>账号与实例</small><strong id="settings-layer-account-state">正在读取当前 Principal</strong><p>管理登录保护、角色、设备 scope 和中心期望；不能创建主机信任或单次会话 Grant。</p></div>
+              <button class="secondary-button" id="settings-layer-account-action" type="button" data-settings-layer-action="account">查看账号安全</button>
+            </li>
+            <li class="settings-layer-card" id="settings-layer-device" data-settings-layer="device" data-layer-state="loading">
+              <span class="settings-layer-index" aria-hidden="true">03</span>
+              <div><small>设备</small><strong id="settings-layer-device-state">正在读取授权目录</strong><p>中心保存别名和受签团队期望；Agent 本机能力、访问开关和实际交集仍以 Host 页面为准。</p></div>
+              <button class="secondary-button" id="settings-layer-device-action" type="button" data-settings-layer-action="device">选择设备</button>
+            </li>
+            <li class="settings-layer-card" id="settings-layer-session" data-settings-layer="session" data-layer-state="inactive">
+              <span class="settings-layer-index" aria-hidden="true">04</span>
+              <div><small>当前会话</small><strong id="settings-layer-session-state">没有活动会话</strong><p>只显示本连接的请求、Agent 签名上限与当前有效集合；离开会话后不保留偏好。</p></div>
+              <button class="secondary-button" id="settings-layer-session-action" type="button" data-settings-layer-action="session" disabled>打开会话设置</button>
+            </li>
+          </ol>
+          <p class="settings-layer-effective" id="settings-layer-effective" role="status">当前没有可计算的会话有效交集；设置层级仍保持彼此独立。</p>
+        </section>
+        <section class="settings-search" role="search" aria-labelledby="settings-search-title">
+		  <div class="settings-search-copy"><h3 id="settings-search-title">查找设置与运行边界</h3><p>搜索结果还会解释谁能操作、影响范围、额外安全门与保存期限；可定位账号中心内的实例级项目，但不会执行检查、切换节点或保存设置，也不会读取或上传用户名、设备名、ID、策略正文或秘密。</p></div>
+		  <label class="settings-search-field" for="settings-search"><span class="sr-only">搜索账号、实例设置与运行边界</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16.5 16.5 4 4"></path></svg><input id="settings-search" type="search" maxlength="80" autocomplete="off" placeholder="搜索密码、成员、Relay、TURN、控制身份…" aria-controls="settings-search-results" aria-describedby="settings-search-status"></label>
+          <p class="settings-search-status" id="settings-search-status" role="status" aria-live="polite">输入关键词即可查找当前角色可访问的设置。</p>
+          <ol class="settings-search-results" id="settings-search-results" aria-label="设置搜索结果" hidden></ol>
+        </section>
+        <div class="settings-category-shell">
+          <div class="settings-category-tabs" role="tablist" aria-label="设置分类">
+            <button class="settings-category-tab is-active" id="settings-category-instance" type="button" role="tab" aria-selected="true" aria-controls="settings-category-panel" tabindex="0" data-settings-category="instance"><strong>实例与网络</strong><small>名称、来源和代理边界</small></button>
+            <button class="settings-category-tab" id="settings-category-team" type="button" role="tab" aria-selected="false" aria-controls="settings-category-panel" tabindex="-1" data-settings-category="team" data-roles="owner admin"><strong>成员与策略</strong><small>角色、scope 与设备上限</small></button>
+            <button class="settings-category-tab" id="settings-category-security" type="button" role="tab" aria-selected="false" aria-controls="settings-category-panel" tabindex="-1" data-settings-category="security"><strong>账号安全</strong><small>确认、凭据和企业登录</small></button>
+            <button class="settings-category-tab" id="settings-category-identity" type="button" role="tab" aria-selected="false" aria-controls="settings-category-panel" tabindex="-1" data-settings-category="identity" data-roles="owner admin member"><strong>设备身份</strong><small>登录端、控制端和 Agent</small></button>
+          </div>
+          <p class="settings-category-note" id="settings-category-note">实例元数据和网络信任边界；不会替被控端开启任何能力。</p>
+        </div>
+	        <div class="management-grid" id="settings-category-panel" role="tabpanel" aria-labelledby="settings-category-instance">
+		  <article class="account-operation-problem" id="account-operation-problem" data-settings-category="security" role="alert" tabindex="-1" hidden aria-labelledby="account-operation-problem-title" aria-describedby="account-operation-problem-detail account-operation-problem-code">
+			<div><span>ACCOUNT OPERATION STATUS</span><strong id="account-operation-problem-title">账号操作未完成</strong><p id="account-operation-problem-detail">请检查账号状态后重试。</p><code id="account-operation-problem-code">OF-ACCOUNT-SERVICE-001</code></div>
+			<div class="account-operation-problem-actions"><button id="account-operation-problem-action" type="button">查看相关设置</button><button id="account-operation-problem-dismiss" type="button">关闭</button></div>
+		  </article>
+	          <article class="management-card account-card" id="instance-card" data-settings-category="instance">
+            <div class="management-card-title"><span class="settings-icon">开</span><div><h3 id="instance-name">开野远程</h3><p id="instance-id">正在读取实例信息…</p></div></div>
+			<form class="instance-name-form" id="instance-name-form" data-roles="owner">
+			  <label for="instance-name-input">实例名称</label>
+			  <div><input id="instance-name-input" maxlength="80" required><button class="secondary-button" type="submit">保存名称</button></div>
+			</form>
+            <dl class="settings-list">
+			  <div><dt>部署谱系 ID</dt><dd><code id="instance-lineage-id">正在读取…</code></dd></div>
+              <div><dt>当前账号</dt><dd id="current-account">正在读取…</dd></div>
+              <div><dt>认证状态</dt><dd id="account-auth-state">检查中</dd></div>
+              <div><dt>会话策略</dt><dd>12 小时 · 重启失效</dd></div>
+              <div><dt>控制面拓扑</dt><dd id="control-plane-mode">正在读取…</dd></div>
+              <div><dt>恢复与扩容边界</dt><dd id="control-plane-boundary">正在读取…</dd></div>
+            </dl>
+            <button class="secondary-button" id="logout-button" type="button">退出当前浏览器</button>
+		  </article>
+
+		  <article class="management-card web-install-card" id="web-install-card" data-settings-category="instance" data-install-state="browser">
+			<div class="management-card-title"><span class="settings-icon web-install-icon">Web</span><div><h3>安装 Web 控制端</h3><p>把当前自托管实例加入桌面、程序坞或主屏幕</p></div></div>
+			<div class="web-install-state" role="status" aria-live="polite" aria-atomic="true">
+			  <strong id="web-install-status">正在检查浏览器安装入口</strong>
+			  <p id="web-install-detail">安装只改变启动外观，不改变远控安全边界。</p>
+			</div>
+			<div class="web-install-origin" role="note" aria-label="当前安装来源">
+			  <span>当前实例</span><strong id="web-install-instance">尚未采用当前配置</strong>
+			  <span>部署谱系</span><code id="web-install-lineage">尚未采用当前配置</code>
+			  <span>当前来源</span><code id="web-install-origin">正在读取…</code>
+			  <small>实例名由当前部署自报；谱系 ID 随备份恢复，用于比较数据连续性但不是签名、唯一节点或运营者证明；来源地址才是网络边界。</small>
+			</div>
+			<button class="secondary-button" id="web-install-button" type="button" disabled>等待浏览器安装入口</button>
+			<p class="settings-warning">这是在线型 Web 控制端：没有 Service Worker、离线缓存、推送或后台远控。安装后仍使用当前实例的 HTTPS、登录、Viewer 控制身份、Host 信任、单次 Grant 与端到端加密；它不会变成受信任的原生客户端，也不会缓存账号、设备目录、会话页面或远程文件。</p>
+		  </article>
+
+		  <article class="management-card security-overview-card" id="account-security-overview-card" data-roles="owner admin member auditor" data-settings-category="security" aria-busy="true">
+			<div class="management-card-title"><span class="settings-icon security-overview-icon">盾</span><div><h3>账号保护总览</h3><p>分开汇总登录保护、控制身份与账号授权范围</p></div><span class="security-overview-badge" id="security-overview-badge">正在读取</span></div>
+			<p class="security-overview-summary" id="security-overview-summary" aria-live="polite">只读取聚合状态；任一数据源失败时不会把未知状态判成安全或不安全。</p>
+			<div class="security-overview-facts" aria-label="账号保护状态">
+			  <button type="button" data-security-overview-target="recovery_codes"><span>可恢复性</span><strong id="security-overview-recovery">正在读取…</strong></button>
+			  <button type="button" data-security-overview-target="totp"><span>密码与 SSO 第二因素</span><strong id="security-overview-totp">正在读取…</strong></button>
+			  <button type="button" data-security-overview-target="passkeys"><span>当前地址抗钓鱼登录</span><strong id="security-overview-passkeys">正在读取…</strong></button>
+			  <button type="button" data-security-overview-target="login_sessions"><span>登录与远控暴露</span><strong id="security-overview-sessions">正在读取…</strong></button>
+			  <div class="security-overview-fact"><span>登记的控制身份</span><strong id="security-overview-control-identities">正在读取…</strong></div>
+			  <div class="security-overview-fact"><span>账号授权来源</span><strong id="security-overview-authorization">正在读取…</strong></div>
+			</div>
+			<div class="security-overview-actions" id="security-overview-actions" aria-live="polite"><p class="settings-warning">正在生成不含身份与秘密的建议…</p></div>
+			<p class="settings-warning">这里没有安全分数，也不返回恢复码、认证器秘密、Passkey 名称/ID、登录会话名称/ID/IP、控制身份名称/ID/公钥/指纹或授权对象 ID。登录 Cookie、Viewer 控制身份、账号授权、Host 本地信任与 SessionGrant 是不同层级；显示“当前无建议”不等于达到特定 AAL、合规或不会失陷。</p>
+		  </article>
+
+		  <article class="management-card security-activity-card" id="account-security-activity-card" data-roles="owner admin member auditor" data-settings-category="security" aria-busy="true">
+			<div class="management-card-title"><span class="settings-icon security-activity-icon">迹</span><div><h3>我的账号安全活动</h3><p>只显示当前账号最近的登录、确认、凭据、会话与管理员安全动作</p></div><button class="secondary-button" id="refresh-security-activity" type="button">刷新</button></div>
+			<p class="security-activity-summary" id="security-activity-summary" aria-live="polite">正在读取固定 allowlist 中的最近 20 条事件…</p>
+			<ol class="security-activity-list" id="security-activity-list" aria-label="当前账号安全活动"><li class="security-activity-empty">正在读取…</li></ol>
+			<p class="settings-warning">时间线不返回审计 ID、操作者/目标 ID、登录设备名称、会话 ID、IP、Passkey 标识或 metadata；管理员动作只按目标账号归属，对他人的操作不会混入自己的时间线。未出现失败密码登录不等于没有尝试：无法安全归属到当前账号的匿名失败会留在全局审计，而不会猜测性塞进个人时间线。</p>
+		  </article>
+
+		  <article class="management-card remote-activity-card" id="remote-activity-card" data-roles="owner admin member auditor" data-settings-category="security" aria-busy="true">
+			<div class="management-card-title"><span class="settings-icon remote-activity-icon">控</span><div><h3>远控访问记录</h3><p>查看当前有权访问的主机最近成功远控与被拒绝尝试</p></div><button class="secondary-button" id="refresh-remote-activity" type="button">刷新</button></div>
+			<p class="remote-activity-summary" id="remote-activity-summary" aria-live="polite">正在读取资源范围内最近 20 条远控记录…</p>
+			<ol class="remote-activity-list" id="remote-activity-list" aria-label="资源范围内远控访问记录"><li class="remote-activity-empty">正在读取…</li></ol>
+			<p class="settings-warning">记录不返回审计、会话、控制端或用户 ID，不显示控制端名称、IP 和原始 metadata。能力只表示会话获准的上限，不证明对应工具实际使用；“结束未记录”也不等于仍在线。member/auditor 只看当前授权范围且不回看授权生效前的记录，撤销范围后立即不可见。</p>
+		  </article>
+
+		  <article class="management-card reauthentication-card" data-roles="owner admin member auditor" data-settings-category="security" id="reauthentication-card">
+			<div class="management-card-title"><span class="settings-icon reauthentication-icon">UV</span><div><h3>近期身份确认</h3><p>修改账号凭据或设备信任前，用发到账号邮箱的验证码重新证明本人操作</p></div></div>
+			<dl class="settings-list reauthentication-status">
+			  <div><dt>当前状态</dt><dd id="reauthentication-state">正在检查…</dd></div>
+			  <div><dt>有效窗口</dt><dd id="reauthentication-expiry">5 分钟 · 绑定当前会话与来源</dd></div>
+			</dl>
+			<form class="settings-form" id="reauthentication-email-form">
+			  <label for="reauthentication-email-code">邮箱验证码</label>
+			  <div class="inline-code-action"><input id="reauthentication-email-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6 位验证码" required><button class="secondary-button" id="reauthentication-send-code" type="button">发送验证码</button></div>
+			  <div class="reauthentication-actions"><button class="primary-button compact" id="reauthenticate-email" type="submit">使用邮箱验证码确认</button><button class="secondary-button" id="reauthenticate-passkey" type="button" hidden>使用 Passkey 确认</button><button class="secondary-button" id="reauthenticate-oidc" type="button" hidden>使用企业身份确认</button></div>
+			</form>
+			<form class="settings-form reauthentication-totp-form" id="reauthentication-totp-form" hidden>
+			  <label for="reauthentication-totp">认证器动态验证码</label>
+			  <div class="inline-code-action"><input id="reauthentication-totp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6 位验证码" required><button class="secondary-button" id="reauthenticate-totp" type="submit">使用 TOTP 确认</button></div>
+			</form>
+			<button class="secondary-button native-handoff-return" id="native-handoff-return" type="button" hidden>返回原生 Viewer 登录复核</button>
+			<p class="settings-warning" id="reauthentication-guidance">确认成功后，五分钟内可修改账号凭据与设备信任；近期认证与登录 MFA 策略是两个独立状态。</p>
+		  </article>
+
+		  <article class="management-card team-card" id="team-management-card" data-roles="owner admin" data-settings-category="team">
+			<div class="management-card-title"><span class="settings-icon team-icon">团队</span><div><h3>团队与权限</h3><p>独立账号、角色与邀请；所有写操作需要五分钟内的近期认证</p></div></div>
+			<form class="settings-form" id="team-invitation-form">
+			  <label for="team-invite-username">邮箱</label>
+			  <input id="team-invite-username" autocomplete="off" maxlength="64" placeholder="name@example.com" required>
+			  <label for="team-invite-display-name">显示名称</label>
+			  <input id="team-invite-display-name" autocomplete="off" maxlength="80" placeholder="例如 新加坡值班" required>
+			  <div class="team-invite-options"><label for="team-invite-role">角色</label><select id="team-invite-role"><option value="member">操作员</option><option value="admin">管理员</option><option value="auditor">审计员</option></select><label for="team-invite-hours">有效期</label><select id="team-invite-hours"><option value="24">24 小时</option><option value="72">3 天</option><option value="168">7 天</option></select></div>
+			  <div class="team-invite-access"><div class="team-invite-access-title"><strong>账号激活后立即可用</strong><small id="team-invite-access-note">为新成员预先选择最小设备 scope</small></div><div id="team-invite-access-list"><p class="settings-warning">正在读取可授权资源…</p></div></div>
+			  <button class="primary-button compact" type="submit">创建安全邀请</button>
+			</form>
+			<div class="enrollment-result" id="team-invitation-result" hidden><label>邀请链接仅显示这一次</label><div><code id="team-invitation-url"></code><button type="button" id="copy-team-invitation">复制</button></div></div>
+			<div class="enrollment-result security-reset-result" id="team-security-reset-result" hidden><label>双账号批准后的安全重置链接仅显示这一次</label><div><code id="team-security-reset-url"></code><button type="button" id="copy-team-security-reset">复制</button></div><small>链接只在第二个不同管理账号批准后生成；目标自行设置新密码、TOTP 与恢复码，批准者看不到这些新秘密。</small></div>
+			<section class="team-security-reset-approvals" aria-labelledby="team-security-reset-approval-title"><div><h4 id="team-security-reset-approval-title">待批准的账号安全重置</h4><small>准备与批准必须由两个不同账号各自使用 TOTP 或 Passkey 单次强确认；准备阶段不锁账号、不撤会话、不删除 OIDC，也不创建 bearer，15 分钟内须批准。</small></div><div id="team-security-reset-approval-list"><p class="settings-warning">正在读取重置审批…</p></div></section>
+			<section class="team-security-reset-approvals team-security-reset-receipts" aria-labelledby="team-security-reset-receipt-title"><div><h4 id="team-security-reset-receipt-title">已签发的重置授权回执</h4><small>回执不含用户名、原始账号 ID、重置链接或凭据标识；它只证明本实例签名密钥对脱敏数据库记录作了声明，不证明两位真人、独立设备或可信时间。</small></div><div class="team-security-reset-receipt-actions"><select id="team-security-reset-receipt-select" aria-label="选择安全重置授权回执"><option value="">正在读取已签发授权…</option></select><button class="secondary-button" type="button" id="download-team-security-reset-receipt">下载签名回执</button></div><p class="settings-warning" id="team-security-reset-receipt-status" role="status" aria-live="polite">正在读取签名能力…</p></section>
+			<section class="team-security-reset-approvals team-security-reset-receipts" aria-labelledby="team-erasure-receipt-title"><div><h4 id="team-erasure-receipt-title">已执行的账号擦除回执</h4><small>回执只包含实例作用域摘要、精确预览绑定、分类计数和双账号强认证方法；不含原用户名、显示名或原始账号 ID。加载独立审计公钥后，页面会在下载前执行 Ed25519 验签。</small></div><div class="team-security-reset-receipt-actions"><select id="team-erasure-receipt-select" aria-label="选择账号擦除回执"><option value="">正在读取已执行擦除…</option></select><button class="secondary-button" type="button" id="download-team-erasure-receipt">下载签名回执</button></div><p class="settings-warning" id="team-erasure-receipt-status" role="status" aria-live="polite">正在读取签名能力…</p><p class="settings-warning" id="team-erasure-follow-up-status" role="status" aria-live="polite">正在读取外部跟进能力…</p><small id="team-erasure-follow-up-ledger-note">使用开源参考接收端时，部署者可列出匿名待办，用 owner-private 外部证据文件的摘要记录处置；错误结案只能追加纠错，查询会并列原始与当前有效声明。原始与纠错账本可分别生成完整分页 Ed25519 签名目录；离线组合工具从独立 initial set 验证双角色迁移链和带外 exact chain SHA-256，可要求与证据 key 不相交的独立 2-of-N 审批，并以旧 policy quorum 授权、新 policy quorum 接受和明确生效 revision 完成审批规则轮换；紧急 policy 轮换还需要第三套独立 authority quorum，该 authority 只能通过旧 routine、旧 authority、新 authority 三 quorum 和独立链摘要在指定 policy revision 轮换，同时自动验证 base 绑定、引用和时间。四条校验路径还可对 exact 治理目标签发专用 verifier-key 采用回执，并严格验收所有预期 key；这不等于自然人签收、可信时间或主机持续在线。不同审批 key 不等于不同自然人；它仍不是外部删除真实性、可信吊销时间或可信时间证明。</small></section>
+			<div class="team-user-list" id="team-user-list"><p class="settings-warning">正在读取成员…</p></div>
+			<p class="settings-warning">“评估擦除影响”只读取一致性计数并生成状态摘要，不会立即更改数据。只有账号已停用、恢复流程留存已启用且审计签名密钥可用时，才可由第一个管理账号以 TOTP/Passkey 发起；第二个不同管理账号再次强确认后，Server 才在一个事务内重新验算并执行。该操作只覆盖当前 Server SQLite；备份、日志、代理、Agent/Viewer 与外部 IdP 仍由部署方处理。</p>
+			<form class="settings-form team-group-form" id="team-group-form">
+			  <label for="team-group-name">新建设备权限组</label>
+			  <div><input id="team-group-name" maxlength="80" placeholder="例如 新加坡支持设备" required><button class="secondary-button" type="submit">创建组</button></div>
+			</form>
+			<form class="settings-form team-membership-form" id="team-membership-form">
+			  <label>组成员设备</label>
+			  <div><select id="team-membership-group" required></select><select id="team-membership-device" required></select><select id="team-membership-state"><option value="true">加入组</option><option value="false">移出组</option></select><button class="secondary-button" type="submit">应用</button></div>
+			</form>
+			<form class="settings-form team-scope-form" id="team-scope-form">
+			  <label>成员设备 scope</label>
+			  <div><select id="team-scope-user" required></select><select id="team-scope-kind"><option value="devices">直接设备</option><option value="groups">设备组</option></select><select id="team-scope-resource" required></select><select id="team-scope-access"><option value="view">仅查看</option><option value="control">可控制</option><option value="remove">移除授权</option></select><button class="secondary-button" type="submit">应用并撤销旧会话</button></div>
+			</form>
+			<p class="settings-warning" id="team-scope-result" role="status" aria-live="polite" hidden></p>
+			<div class="team-authorization-list" id="team-authorization-list"><p class="settings-warning">正在读取设备 scope…</p></div>
+			<div class="team-invitation-list" id="team-invitation-list"><p class="settings-warning">正在读取邀请…</p></div>
+			<p class="settings-warning">操作员只能看到被显式授权的设备；审计员不能发起远控。设备与设备组 scope 管理仍按服务端最小权限执行。</p>
+		  </article>
+
+		  <article class="management-card evidence-trust-card" id="evidence-trust-card" data-roles="owner admin member auditor" data-settings-category="security">
+			<div class="management-card-title"><span class="settings-icon evidence-trust-icon">证</span><div><h3>证据与信任</h3><p>从独立渠道核对审计公钥，再为签名回执与个人账号清单启用本地验签</p></div></div>
+			<p class="settings-warning">单把公钥或 canonical trust bundle 都不会上传或写入浏览器存储。选择文件只生成待确认预览；只有核对完整 key-set ID 与 key ID、勾选声明并点击“采用此批公钥”后，才会替换本页当前 trust set。刷新、退出或切换账号都会清空。</p>
+			<section class="audit-trust-section" aria-labelledby="audit-trust-active-title">
+			  <div class="audit-trust-section-heading"><div><h4 id="audit-trust-active-title">本页已采用</h4><small>只有这里列出的 key 才可能参与签名证据验签；账号清单未签名或 signer 不匹配时下载失败关闭</small></div><button class="secondary-button" type="button" id="clear-audit-receipt-trust-keys" disabled>清除已采用公钥</button></div>
+			  <div class="audit-trust-key-list" id="audit-receipt-trust-key-active-list"><p class="settings-warning">当前没有已采用公钥。</p></div>
+			  <div class="audit-trust-set-id"><span>已采用 key-set ID</span><code id="audit-receipt-trust-key-active-set-id">未建立</code></div>
+			  <p class="settings-warning" id="audit-receipt-trust-key-status" role="status" aria-live="polite">未建立本页 trust set；签名证据仍须使用 CLI 与独立公钥复核。</p>
+			</section>
+			<section class="audit-trust-section" aria-labelledby="audit-trust-candidate-title">
+			  <div class="audit-trust-section-heading"><div><h4 id="audit-trust-candidate-title">待确认批次</h4><small>可混合选择单 key 或 canonical bundle；合并后最多 8 把，任一非法或重复项都会拒绝整批候选</small></div><input class="audit-trust-file-input" id="audit-receipt-trust-key-files" type="file" accept="application/json,.json" multiple aria-label="选择公钥 / Bundle"></div>
+			  <div class="audit-trust-key-list" id="audit-receipt-trust-key-candidate-list"><p class="settings-warning">尚未选择待确认文件。</p></div>
+			  <div class="audit-trust-set-id"><span>候选 key-set ID</span><code id="audit-receipt-trust-key-candidate-set-id">未建立</code></div>
+			  <section class="audit-trust-transition" id="audit-receipt-trust-key-transition" aria-labelledby="audit-receipt-trust-key-transition-title" hidden>
+				<div><h5 id="audit-receipt-trust-key-transition-title">相对已采用集合的变化</h5><small id="audit-receipt-trust-key-transition-summary">尚未比较</small></div>
+				<div class="audit-trust-transition-group"><strong>新增</strong><div id="audit-receipt-trust-key-added-list"></div></div>
+				<div class="audit-trust-transition-group"><strong>保留</strong><div id="audit-receipt-trust-key-retained-list"></div></div>
+				<div class="audit-trust-transition-group"><strong>移除</strong><div id="audit-receipt-trust-key-removed-list"></div></div>
+			  </section>
+			  <label class="audit-trust-confirmation"><input id="audit-receipt-trust-key-confirmation" type="checkbox" disabled><span>我已通过配置库、离线介质或第二管理域核对以上完整 key-set ID 与全部 key ID；它们不是从当前待验证的回执或账号清单中学习的。</span></label>
+			  <label class="audit-trust-confirmation audit-trust-removal-confirmation" id="audit-receipt-trust-key-removal-confirmation-row" hidden><input id="audit-receipt-trust-key-removal-confirmation" type="checkbox" disabled><span>我确认移除以上旧公钥后，由这些 signer 签署的回执或账号清单会在本页失败关闭；历史验证材料应在独立保留期内继续保存。</span></label>
+			  <div class="audit-receipt-trust-key-actions"><button class="primary-button compact" type="button" id="adopt-audit-receipt-trust-keys" disabled>采用此批公钥</button><button class="secondary-button" type="button" id="discard-audit-receipt-trust-key-candidates" disabled>取消待确认</button></div>
+			  <p class="settings-warning" id="audit-receipt-trust-key-candidate-status" role="status" aria-live="polite">候选尚未解析，也不会参与验签。</p>
+			</section>
+			<p class="settings-warning">浏览器验签只证明对应私钥签署了规范 payload；账号清单还会继续执行自己的 exact-schema reader。它不证明公钥来源真的独立、两位自然人、可信时间、WORM、数据库事实或当前浏览器未被同机攻击。</p>
+		  </article>
+
+		  <article class="management-card instance-policy-summary-card" id="instance-policy-summary-card" data-roles="owner admin" data-settings-category="team" aria-labelledby="instance-policy-summary-heading" aria-describedby="instance-policy-summary-boundary" aria-busy="true">
+			<div class="management-card-title"><span class="settings-icon instance-policy-summary-icon">汇</span><div><h3 id="instance-policy-summary-heading">实例策略覆盖与证据</h3><p>匿名汇总中心期望、Agent 交集快照和证据缺口，不计算合规率</p></div><strong id="instance-policy-summary-label" role="status" aria-live="polite">等待设备目录</strong></div>
+			<p class="instance-policy-summary-copy" id="instance-policy-summary-copy">正在读取当前账号有权查看的设备响应…</p>
+			<dl class="instance-policy-summary-list" id="instance-policy-summary-list" aria-label="实例策略覆盖匿名汇总"></dl>
+			<p class="settings-warning" id="instance-policy-summary-boundary">只汇总已验证的设备响应；不会探测 Agent、修改策略或把历史回执包装成当前合规。</p>
+		  </article>
+
+		  <article class="management-card policy-template-card" id="policy-template-card" data-roles="owner admin" data-settings-category="team" aria-labelledby="policy-template-heading" aria-describedby="policy-template-boundary">
+			<div class="management-card-title"><span class="settings-icon team-policy-icon">模</span><div><h3 id="policy-template-heading">实例策略模板</h3><p>持久保存表单预设；选用模板不会选择设备、预览或下发</p></div><strong id="policy-template-count">0 / 32</strong></div>
+			<div class="policy-template-picker">
+			  <label for="policy-template-select">已保存模板</label>
+			  <select id="policy-template-select"><option value="">尚无模板</option></select>
+			  <button class="secondary-button" id="apply-policy-template" type="button" disabled>填入批量表单</button>
+			</div>
+			<form class="settings-form policy-template-form" id="policy-template-form">
+			  <label for="policy-template-name">模板名称</label>
+			  <input id="policy-template-name" maxlength="80" autocomplete="off" placeholder="例如：临时只读支持" required>
+			  <div class="policy-template-actions"><button class="secondary-button" id="create-policy-template" type="submit">另存为新模板</button><button id="update-policy-template" type="button" disabled>更新所选模板</button><button class="danger-button compact" id="delete-policy-template" type="button" disabled>删除所选模板</button></div>
+			</form>
+			<p class="settings-warning" id="policy-template-status" role="status" aria-live="polite">模板读取中；保存和删除需要近期身份确认。</p>
+			<p class="settings-warning" id="policy-template-boundary">模板不绑定设备或账号，不保存签名、修订预览与 Agent 回执；填入后仍须手动选择目标并重新预览精确设备修订。</p>
+		  </article>
+
+		  <article class="management-card team-policy-batch-card" id="team-policy-batch-card" data-roles="owner admin" data-settings-category="team">
+			<div class="management-card-title"><span class="settings-icon team-policy-icon">策略</span><div><h3>批量 Host 运行上限</h3><p>先预览精确设备修订，再以单一事务更新签名 policy-as-code</p></div></div>
+			<form class="settings-form" id="team-policy-batch-form">
+			  <label for="team-policy-batch-limit">团队最长免码信任期限</label>
+			  <select id="team-policy-batch-limit">
+				<option value="">不增加团队限制</option>
+				<option value="8h">最多 8 小时</option>
+				<option value="7d">最多 7 天</option>
+				<option value="30d">最多 30 天</option>
+				<option value="manual">允许本机选择手动撤销</option>
+			  </select>
+			  <label for="team-policy-batch-session-duration">团队最长活动会话</label>
+			  <select id="team-policy-batch-session-duration">
+				<option value="30m">最多 30 分钟</option>
+				<option value="1h">最多 1 小时</option>
+				<option value="4h">最多 4 小时</option>
+				<option value="manual" selected>跟随本机手动断开</option>
+			  </select>
+			  <fieldset class="team-policy-capabilities"><legend>团队允许的能力上限</legend>
+				<label><input type="checkbox" data-team-policy-batch-capability="screen" checked><span>画面</span></label>
+				<label><input type="checkbox" data-team-policy-batch-capability="control" checked><span>键鼠控制</span></label>
+				<label><input type="checkbox" data-team-policy-batch-capability="clipboard" checked><span>剪贴板</span></label>
+				<label><input type="checkbox" data-team-policy-batch-capability="files" checked><span>文件</span></label>
+				<label><input type="checkbox" data-team-policy-batch-capability="terminal" checked><span>终端</span></label>
+				<label><input type="checkbox" data-team-policy-batch-capability="ports" checked><span>端口转发</span></label>
+				<label><input type="checkbox" data-team-policy-batch-capability="audio" checked><span>系统音频</span></label>
+				<label><input type="checkbox" data-team-policy-batch-capability="wake" checked><span>网络唤醒</span></label>
+				<label><input type="checkbox" data-team-policy-batch-capability="power" checked><span>电源操作</span></label>
+			  </fieldset>
+			  <div class="team-policy-batch-tools"><strong>目标设备</strong><span><button id="team-policy-select-online" type="button">选择在线</button><button id="team-policy-select-all" type="button">选择全部活动设备</button><button id="team-policy-clear" type="button">清空</button></span></div>
+			  <div class="team-policy-batch-list" id="team-policy-batch-list"><p class="settings-warning">正在读取活动设备…</p></div>
+			  <p class="settings-warning" id="team-policy-batch-status">预览不会写入数据库；提交需要五分钟内的近期身份确认。</p>
+			  <div class="team-policy-batch-actions"><button class="secondary-button" id="preview-team-policy-batch" type="submit">预览修订</button><button class="primary-button compact" id="apply-team-policy-batch" type="button" disabled>原子提交已预览计划</button></div>
+			</form>
+			<p class="settings-warning">数据库原子提交不代表 Agent 已执行。在线设备会立即尝试下发；离线设备只会在下次连接时收到。任一设备修订在预览后变化，整批提交都会拒绝且不部分写入。</p>
+			<div class="team-policy-plan" id="team-policy-plan">
+			  <h4>Git 可审查的异构策略计划</h4>
+			  <p class="settings-warning">计划本体保持稳定、规范且不含账号、时间戳、当前修订或签名。部署者可在 Git/CI 审查同一字节文件，再用完全独立的离线 Ed25519 密钥生成短时签名；配置签名信任后，服务端对预览及每次审批转换都重新验证。账号模式仍要求两个不同 owner/admin 在 15 分钟内分别发起和批准。</p>
+			  <div class="team-policy-plan-actions"><button class="secondary-button" id="export-team-policy-plan" type="button">导出当前计划</button><label class="secondary-button" for="team-policy-plan-file">选择计划文件<input id="team-policy-plan-file" type="file" accept="application/json,.json" hidden></label><label class="secondary-button" id="team-policy-plan-signature-label" for="team-policy-plan-signature-file">选择独立签名<input id="team-policy-plan-signature-file" type="file" accept="application/json,.json" hidden></label><button class="secondary-button" id="preview-team-policy-plan" type="button" disabled>预览导入计划</button><button class="secondary-button" id="prepare-team-policy-plan" type="button" disabled>发起审批</button><button class="secondary-button" id="approve-team-policy-plan" type="button" disabled>批准同一文件</button><button class="primary-button compact" id="apply-team-policy-plan" type="button" disabled>原子应用已批准文件</button><button class="danger-button compact" id="cancel-team-policy-plan-approval" type="button" disabled>取消审批</button></div>
+			  <div class="team-policy-rollout-actions"><label for="team-policy-rollout-delay">一次性排程延迟</label><select id="team-policy-rollout-delay"><option value="60">1 分钟后</option><option value="300">5 分钟后</option><option value="600">10 分钟后</option></select><button class="primary-button compact" id="schedule-team-policy-rollout" type="button" disabled>排程已批准文件</button><button class="danger-button compact" id="cancel-team-policy-rollout" type="button" disabled>取消已排程发布</button></div>
+			  <p class="settings-warning" id="team-policy-plan-status" role="status" aria-live="polite">计划签名认证一把部署者自持密钥；双账号审批另行绑定精确文件、签名和修订。两者都不是人员身份保证、可信时间或 Agent 已执行证明。</p>
+			  <div class="team-policy-plan-receipts"><label for="team-policy-plan-receipt-select">最近已应用的双账号批准</label><select id="team-policy-plan-receipt-select" disabled><option value="">暂无可导出回执</option></select><button class="secondary-button" id="download-team-policy-plan-receipt" type="button" disabled>下载签名批准回执</button></div>
+			  <p class="settings-warning" id="team-policy-plan-receipt-status" role="status" aria-live="polite">可在“证据与信任”预览、核对并采用最多 8 份独立审计公钥；只有已采用且匹配的 key 才参与浏览器本地验签。</p>
+			  <div class="team-policy-rollout-receipts"><label for="team-policy-rollout-receipt-select">最近已结束的一次性发布</label><select id="team-policy-rollout-receipt-select" disabled><option value="">暂无可导出回执</option></select><button class="secondary-button" id="download-team-policy-rollout-receipt" type="button" disabled>下载签名执行回执</button></div>
+			  <p class="settings-warning" id="team-policy-rollout-receipt-status" role="status" aria-live="polite">执行回执只证明 Server 排程状态机的终态与精确批准绑定；它故意不包含可变投递状态，也不证明 Agent 已收到或执行。</p>
+			  <div class="team-policy-rollout-agent-evidence"><label for="team-policy-rollout-agent-evidence-select">已应用发布的逐设备 Agent 证据</label><select id="team-policy-rollout-agent-evidence-select" disabled><option value="">暂无可导出证据</option></select><button class="secondary-button" id="download-team-policy-rollout-agent-evidence" type="button" disabled>下载签名证据包</button></div>
+			  <p class="settings-warning" id="team-policy-rollout-agent-evidence-status" role="status" aria-live="polite">证据包逐台绑定实际应用修订与 Agent 原始签名；缺失会明确保留为缺失。设备 ID 与策略内容属于敏感审计数据，文件不包含投递状态，也不证明当前持续合规。</p>
+			  <div class="team-policy-compliance-observation"><strong>当前策略合规采样</strong><span><button class="secondary-button" id="refresh-team-policy-compliance-observation" type="button">重新采样</button><button class="secondary-button" id="download-team-policy-compliance-observation" type="button" disabled>下载 60 秒签名快照</button></span></div>
+			  <p class="settings-warning" id="team-policy-compliance-observation-status" role="status" aria-live="polite">采样只使用当前已认证连接与当前 Agent 签名回执，区分匹配、等待回执、不匹配和离线；不会用历史发布回执冒充当前状态。</p>
+			</div>
+			<div class="team-policy-key-probe-batch" id="team-policy-key-probe-batch" hidden>
+			  <h4>候选签名密钥证据概览</h4>
+			  <p class="settings-warning" id="team-policy-key-readiness">正在汇总历史回执与当前在线状态…</p>
+			  <button class="secondary-button" id="probe-team-policy-key-batch" type="button">批量探测所选设备（非原子）</button>
+			  <p class="settings-warning">服务端会先按每台设备的精确修订生成整批候选签名快照，再逐台投递。离线探测不会排队；历史接受回执、本次投递、当前在线与 Agent 当前执行是四种不同证据，不能据此计算 fleet 合规率或自动切换 signer。</p>
+			</div>
+		  </article>
+
+		  <article class="management-card password-card" id="password-card" data-roles="owner admin member auditor" data-settings-category="security">
+			<div class="management-card-title"><span class="settings-icon password-icon">••</span><div><h3>账号安全</h3><p>修改当前账号密码并撤销自己的全部登录会话</p></div></div>
+			<form class="settings-form" id="password-change-form">
+			  <label for="new-password">新密码</label>
+			  <input id="new-password" type="password" autocomplete="new-password" maxlength="1024" required>
+			  <label for="confirm-password">确认新密码</label>
+			  <input id="confirm-password" type="password" autocomplete="new-password" maxlength="1024" required>
+			  <button class="primary-button compact" type="submit">修改密码并重新登录</button>
+			</form>
+		  </article>
+
+		  <article class="management-card recovery-code-card" data-roles="owner admin member auditor" data-settings-category="security" id="recovery-code-card">
+			<div class="management-card-title"><span class="settings-icon recovery-icon">RC</span><div><h3>账号恢复码</h3><p>密码或认证器不可用时，以单次高熵代码登录当前账号</p></div></div>
+			<dl class="settings-list recovery-code-status">
+			  <div><dt>当前状态</dt><dd id="recovery-code-status">正在读取…</dd></div>
+			  <div><dt>剩余数量</dt><dd id="recovery-code-remaining">--</dd></div>
+			</dl>
+			<form class="settings-form" id="recovery-code-form">
+			  <div class="recovery-code-actions"><button class="primary-button compact" id="rotate-recovery-codes" type="submit">生成恢复码</button><button class="danger-button compact" id="revoke-recovery-codes" type="button">撤销全部</button></div>
+			</form>
+			<div class="recovery-code-result" id="recovery-code-result" hidden>
+			  <strong>请立即保存，离开后无法再次查看</strong>
+			  <ol id="recovery-code-list"></ol>
+			  <div><button class="secondary-button" id="copy-recovery-codes" type="button">复制全部</button><button class="secondary-button" id="dismiss-recovery-codes" type="button">已保存，隐藏</button></div>
+			</div>
+			<p class="settings-warning">数据库、审计与日志只保存摘要或使用结果，不保存代码原文。启用 TOTP 后，恢复码仍是一次性灾备登录入口，会明确绕过 TOTP，必须离线保存。</p>
+		  </article>
+
+		  <article class="management-card totp-card" data-roles="owner admin member auditor" data-settings-category="security" id="totp-card">
+			<div class="management-card-title"><span class="settings-icon totp-icon">OTP</span><div><h3>认证器与强认证</h3><p>使用 RFC 6238 动态验证码保护密码和企业 SSO 登录</p></div></div>
+			<dl class="settings-list totp-status">
+			  <div><dt>当前状态</dt><dd id="totp-status">正在读取…</dd></div>
+			  <div><dt>验证参数</dt><dd id="totp-profile">SHA1 · 6 位 · 30 秒</dd></div>
+			  <div><dt>灾备入口</dt><dd id="totp-recovery-status">正在读取恢复码…</dd></div>
+			</dl>
+			<div class="totp-actions"><button class="primary-button compact" id="begin-totp-enrollment" type="button">设置认证器</button><button class="danger-button compact" id="disable-totp" type="button" hidden>停用并退出所有设备</button></div>
+			<div class="totp-enrollment" id="totp-enrollment" hidden>
+			  <strong>这是账号秘密，只在本次登记中显示</strong>
+			  <label for="totp-secret">手动输入密钥</label>
+			  <div class="inline-code-action"><code id="totp-secret">--</code><button class="secondary-button" id="copy-totp-secret" type="button">复制密钥</button></div>
+			  <label for="totp-uri">配置 URI</label>
+			  <div class="inline-code-action"><code id="totp-uri">--</code><button class="secondary-button" id="copy-totp-uri" type="button">复制 URI</button></div>
+			  <form class="settings-form" id="totp-enrollment-form">
+				<label for="totp-enrollment-code">输入认证器显示的验证码以启用</label>
+				<input id="totp-enrollment-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6 位验证码" required>
+				<button class="primary-button compact" type="submit">验证并启用</button>
+			  </form>
+			</div>
+			<p class="settings-warning" id="totp-guidance">需要服务端配置独立的 <code>OPENFIELD_TOTP_KEY</code>，并先生成至少一个恢复码。TOTP 种子加密后写入 SQLite，部署密钥不入库。</p>
+		  </article>
+
+		  <article class="management-card passkey-card" data-roles="owner admin member auditor" data-settings-category="security" id="passkey-card">
+			<div class="management-card-title"><span class="settings-icon passkey-icon">PK</span><div><h3>Passkey 登录</h3><p>为当前账号添加 Touch ID、安全密钥或设备解锁，不依赖手机号与项目方云</p></div></div>
+			<dl class="settings-list passkey-status">
+			  <div><dt>当前地址</dt><dd id="passkey-rp-id">正在检查…</dd></div>
+			  <div><dt>可用状态</dt><dd id="passkey-availability">正在检查…</dd></div>
+			</dl>
+			<form class="settings-form" id="passkey-register-form">
+			  <label for="passkey-name">Passkey 名称</label>
+			  <input id="passkey-name" maxlength="80" autocomplete="off" placeholder="例如：MacBook Touch ID" required>
+			  <button class="primary-button compact" id="register-passkey" type="submit">添加 Passkey</button>
+			</form>
+			<div class="passkey-list" id="passkey-list"><p class="settings-warning">正在读取 Passkey…</p></div>
+			<p class="settings-warning">Passkey 与登记时的域名绑定。本机请使用 <code>http://localhost:8787</code>；IP 地址不可用。登记或撤销前需要五分钟内当前账号的密码、TOTP 或 Passkey 身份确认。</p>
+		  </article>
+
+		  <article class="management-card oidc-card" id="oidc-card" data-roles="owner admin" data-settings-category="security">
+			<div class="management-card-title"><span class="settings-icon oidc-icon">SSO</span><div><h3>企业身份登录</h3><p>把已有本地账号显式绑定到你的 OpenID Connect 身份提供方</p></div></div>
+			<dl class="settings-list oidc-status">
+			  <div><dt>当前状态</dt><dd id="oidc-availability">正在检查…</dd></div>
+			  <div><dt>身份提供方</dt><dd id="oidc-provider-name">--</dd></div>
+			  <div><dt>身份保证策略</dt><dd id="oidc-assurance-policy">正在检查…</dd></div>
+			  <div><dt>IdP 后台注销</dt><dd id="oidc-backchannel-logout">正在检查…</dd></div>
+			  <div><dt>匹配规则</dt><dd>issuer + 精确 subject · 原值不落库</dd></div>
+			</dl>
+			<form class="settings-form oidc-subject-form" id="oidc-subject-form">
+			  <label for="oidc-subject-user">绑定本地账号</label>
+			  <select id="oidc-subject-user" required></select>
+			  <label for="oidc-subject">身份提供方稳定 subject</label>
+			  <input id="oidc-subject" autocomplete="off" maxlength="512" spellcheck="false" placeholder="从 IdP 管理后台复制精确 sub" required>
+			  <button class="primary-button compact" type="submit">添加精确映射</button>
+			</form>
+			<div class="oidc-subject-list" id="oidc-subject-list"><p class="settings-warning">正在读取账号映射…</p></div>
+			<p class="settings-warning">数据库只保存 issuer + subject 的摘要与短指纹，登录后仍使用本地角色、设备 scope 和本地 TOTP。不会按邮箱、域名或组名自动授权；本地密码、Passkey 与恢复码保留作迁移和灾备。后台注销地址为 <code>/api/v1/auth/oidc/backchannel-logout</code>：带 subject 时可退出该账号全部登录；带 sid 时只退出匹配的 IdP 会话及其绑定远控。sid 仅以内存摘要绑定，Server 重启后旧登录不会恢复。</p>
+		  </article>
+
+		  <article class="management-card proxy-card" id="proxy-card" data-roles="owner" data-settings-category="instance">
+			<div class="management-card-title"><span class="settings-icon proxy-icon">NET</span><div><h3>反向代理与来源边界</h3><p>确认 HTTPS、客户端 IP 与转发头来自可信网络路径</p></div></div>
+			<dl class="settings-list proxy-status">
+			  <div><dt>当前传输证明</dt><dd id="proxy-transport">正在检查…</dd></div>
+			  <div><dt>可信代理策略</dt><dd id="proxy-policy">正在检查…</dd></div>
+			  <div><dt>直连对端</dt><dd id="proxy-peer">正在检查…</dd></div>
+			  <div><dt>客户端 IP 来源</dt><dd id="proxy-client-source">正在检查…</dd></div>
+			  <div><dt>转发头状态</dt><dd id="proxy-header-status">正在检查…</dd></div>
+			</dl>
+			<p class="settings-warning proxy-guidance" id="proxy-guidance">只有显式配置的代理 CIDR 才能提供转发头。</p>
+		  </article>
+
+		  <article class="management-card security-notification-card" id="security-notification-card" data-roles="owner" data-settings-category="instance">
+			<div class="management-card-title"><span class="settings-icon">告</span><div><h3>安全事件通知</h3><p>把固定允许清单中的高信号事件投递到部署者配置的接收实现</p></div></div>
+			<dl class="settings-list">
+			  <div><dt>配置状态</dt><dd id="security-notification-configuration">正在检查…</dd></div>
+			  <div><dt>交付状态</dt><dd id="security-notification-state">正在检查…</dd></div>
+			  <div><dt>最近接受</dt><dd id="security-notification-last-success">--</dd></div>
+			</dl>
+			<p class="settings-warning" id="security-notification-guidance">只发送固定事件代码、UTC 时间和端点专属假名主体，不发送账号/设备名称、原始 ID、IP、会话或 metadata。接受回执只表示接收实现接受传输，不表示有人阅读、事件安全或证据成立；接收实现只能在 Server 部署环境中配置。</p>
+		  </article>
+
+		  <article class="management-card login-session-card" id="login-session-card" data-settings-category="security">
+			<div class="management-card-title session-management-title"><span class="settings-icon session-icon-settings">◎</span><div><h3>活跃登录设备</h3><p>Cookie 令牌不会显示；当前浏览器、单个其他设备和全部其他设备分别退出</p></div><button class="secondary-button" id="revoke-other-login-sessions" type="button">退出全部其他设备</button></div>
+			<div class="login-session-list" id="login-session-list"><p class="settings-warning">正在读取活跃登录设备…</p></div>
+		  </article>
+
+		  <article class="management-card account-inventory-card" id="account-inventory-card" data-roles="owner admin member auditor" data-settings-category="security">
+			<div class="management-card-title"><span class="settings-icon">↓</span><div><h3>个人账号安全清单</h3><p>导出本人资料、凭据状态、登录设备、原生受限范围、控制端指纹与账号授权，供离线核对</p></div></div>
+			<p class="settings-warning">这是私密文件：包含账号与资源 ID、登录设备名称和 IP、Passkey/OIDC 元数据。它不含密码验证器、恢复码原文、TOTP 种子、Cookie、WebAuthn/Viewer 密钥、Agent 身份或他人资料；不能导入或克隆账号。加密下载只接受已用“证据与信任”独立公钥验真的签名 v3；密码只在本页内存中用于 PBKDF2 + AES-256-GCM，不发送到 Server，开野远程无法找回。</p>
+			<label class="audit-trust-confirmation"><input id="encrypt-account-inventory" type="checkbox" checked><span>下载前在浏览器本地加密（推荐；需要已采用匹配的独立审计公钥）</span></label>
+			<div class="settings-form" id="account-inventory-encryption-fields">
+			  <label for="account-inventory-passphrase">归档密码</label>
+			  <input id="account-inventory-passphrase" type="password" minlength="16" maxlength="256" autocomplete="new-password" placeholder="至少 16 个 UTF-8 字节">
+			  <label for="account-inventory-passphrase-confirm">再次输入</label>
+			  <input id="account-inventory-passphrase-confirm" type="password" minlength="16" maxlength="256" autocomplete="new-password" placeholder="再次输入归档密码">
+			</div>
+			<p class="settings-warning">加密仅保护落盘文件，不保护已被攻陷的当前网页或输入设备。请把密码与文件分开保存；离线解密后仍须用独立公钥复验签名。</p>
+			<div class="button-row"><button class="secondary-button" id="export-account-inventory" type="button">近期确认后导出</button><span id="account-inventory-status" role="status" aria-live="polite">尚未生成</span></div>
+		  </article>
+
+		  <article class="management-card account-data-card" id="account-data-card" data-roles="owner admin member auditor" data-settings-category="security">
+			<div class="management-card-title"><span class="settings-icon">携</span><div><h3>个人数据主体归档</h3><p>导出当前 Server 中与本人有关的安全状态、认证记录历史、账号生命周期、审计活动与治理关系</p></div></div>
+			<p class="settings-warning">这是独立于“账号安全清单”的敏感归档。Server 只在配置审计签名密钥时生成 signed v2；页面必须用“证据与信任”中已采用的匹配公钥验签，再以 PBKDF2 + AES-256-GCM 本地加密后下载，不提供明文下载。其他账号和资源标识使用域分离摘要，审计 metadata 与他人 IP 不进入文件。</p>
+			<div class="settings-form">
+			  <label for="account-data-passphrase">归档密码</label>
+			  <input id="account-data-passphrase" type="password" minlength="16" maxlength="256" autocomplete="new-password" placeholder="至少 16 个 UTF-8 字节">
+			  <label for="account-data-passphrase-confirm">再次输入</label>
+			  <input id="account-data-passphrase-confirm" type="password" minlength="16" maxlength="256" autocomplete="new-password" placeholder="再次输入归档密码">
+			</div>
+			<p class="settings-warning">覆盖范围限当前 Server SQLite 与内存登录；不包含 Agent/Viewer/浏览器本机文件、已删除数据、数据库备份、日志、代理、接收器或外部 IdP 副本，也不是账号备份、恢复包或删除证明。</p>
+			<div class="button-row"><button class="secondary-button" id="export-account-data" type="button">验签、加密并导出</button><span id="account-data-status" role="status" aria-live="polite">尚未生成</span></div>
+		  </article>
+
+		  <article class="management-card account-retention-card" id="account-retention-card" data-roles="owner admin member auditor" data-settings-category="security" aria-busy="true">
+			<div class="management-card-title"><span class="settings-icon">期</span><div><h3>数据留存披露</h3><p>查看当前 Server 实际执行、尚未执行和不受 Server 控制的留存边界</p></div><button class="secondary-button" id="refresh-account-retention" type="button">刷新</button></div>
+			<dl class="settings-list" id="account-retention-list"><p class="settings-warning">正在读取当前留存行为…</p></dl>
+			<p class="settings-warning" id="account-retention-boundary">这是当前运行 Server 的机器可读自述：policy ID 只绑定内容完整性，不是独立签名、法律意见或全局删除证明。恢复流程自动清理默认关闭，可由部署者通过 <code>OPENFIELD_ACCOUNT_RECOVERY_WORKFLOW_RETENTION_DAYS=30..3650</code> 显式启用；它清理当前 Server SQLite 中已终结且到期的恢复令牌与批准流程，并是本机账号擦除的必要前提。账号擦除会保留不可变审计与治理引用；备份、日志、代理、接收器、端点和外部 IdP 的保留期仍由部署者或外部系统负责。</p>
+			<div class="button-row"><span id="account-retention-status" role="status" aria-live="polite">尚未载入</span></div>
+		  </article>
+
+		  <article class="management-card viewer-identity-card" id="viewer-identity-card" data-roles="owner admin member" data-settings-category="identity">
+			<div class="management-card-title"><span class="settings-icon viewer-icon">ID</span><div><h3>控制设备身份</h3><p>每个账号使用独立、不可导出的 Ed25519 私钥；首次登记和撤销需要近期确认</p></div></div>
+			<dl class="settings-list viewer-current">
+			  <div><dt>本机控制 ID</dt><dd id="viewer-identity-id">尚未载入</dd></div>
+			  <div><dt>本机指纹</dt><dd id="viewer-identity-fingerprint">--</dd></div>
+			</dl>
+			<button class="secondary-button" id="rotate-viewer-identity" type="button">登记本机控制身份</button>
+			<p class="settings-warning">登录、浏览设备和读取设置不会自动创建或登记本机控制身份；连接或此按钮才会触发。</p>
+			<div class="viewer-identity-list" id="viewer-identity-list"><p class="settings-warning">正在读取已登记控制设备…</p></div>
+		  </article>
+
+          <article class="management-card enrollment-card" id="enrollment-card" data-roles="owner admin" data-settings-category="identity">
+            <div class="management-card-title"><span class="settings-icon key-icon">＋</span><div><h3>添加被控设备</h3><p>近期确认后生成 10 分钟、仅可使用一次的加入令牌</p></div></div>
+            <button class="primary-button compact" id="create-enrollment" type="button">生成一次性加入令牌</button>
+            <div class="enrollment-result" id="enrollment-result" hidden>
+              <label>令牌仅显示这一次</label>
+              <div><code id="enrollment-secret"></code><button type="button" id="copy-enrollment">复制</button></div>
+              <small id="enrollment-expiry"></small>
+            </div>
+            <p class="settings-warning">Agent 首次加入后会保存 Ed25519 私钥；之后不再使用此令牌。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="audit-section app-view-section is-view-hidden" id="audit-section" data-app-view-section="history" data-roles="owner admin member auditor">
+        <div class="section-heading">
+          <div><p class="eyebrow">AUDIT LOG</p><h2>连接与安全记录</h2><p class="audit-scope-note" id="audit-scope-note">正在确认可见范围…</p></div>
+		  <div class="audit-toolbar">
+			<label>起始日期<input id="audit-export-from" type="date"></label>
+			<label>结束日期<input id="audit-export-until" type="date"></label>
+			<button class="refresh-button" id="export-audit" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 19h14"></path></svg>导出证据包</button>
+			<button class="refresh-button" id="refresh-audit" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 5.3M20 4v7h-7"></path></svg>刷新</button>
+		  </div>
+        </div>
+		<p class="audit-export-note" id="audit-export-note">每次最多导出 5,000 条；文件包含事件数组 SHA-256，部署签名启用时还会生成需要独立固定公钥验证的 Ed25519 证据包。导出要求当前会话完成五分钟近期身份确认。</p>
+        <div class="audit-list" id="audit-list"><p class="audit-empty">暂无审计记录</p></div>
+      </section>
+
+      <footer class="page-footer"><span>开野远程 <b>ALPHA</b></span><span>无遥测 · 可自托管 · 协议公开</span></footer>
+    </main>
+  </div>
+
+  <div class="auth-gate" id="auth-gate" hidden>
+    <section class="auth-card account-context-card" id="account-context-card" role="alertdialog" aria-modal="true" aria-labelledby="account-context-title" aria-describedby="account-context-detail account-context-boundary" hidden>
+      <span class="brand-mark auth-mark" aria-hidden="true"><span></span><span></span></span>
+      <p class="eyebrow">ACCOUNT CONTEXT CHANGED</p>
+      <h2 id="account-context-title">登录状态已在其他页面变化</h2>
+      <p id="account-context-detail">本页已停止读取和操作，并清空旧账号工作区。确认后只会重新读取当前共享 Cookie 对应的账号，不会重放连接或设置操作。</p>
+      <p class="auth-error" id="account-context-error" role="alert"></p>
+      <button class="primary-button" id="adopt-account-context" type="button">载入当前登录状态</button>
+      <small id="account-context-boundary">账号、角色或登录会话任一变化都会触发此边界；旧页面响应不能进入新的工作区。</small>
+    </section>
+    <form class="auth-card" id="login-form" novalidate>
+      <span class="brand-mark auth-mark" aria-hidden="true"><span></span><span></span></span>
+      <p class="eyebrow" id="login-instance-line">OPENFIELDREMOTE</p>
+      <h2 id="login-title">登录或注册</h2>
+	  <p id="login-method-description">新邮箱会自动注册。</p>
+	  <p class="native-handoff-login-notice" id="native-handoff-login-notice" hidden>登录后将显示一项原生 Viewer 的一次性登录请求；系统不会自动批准。</p>
+	  <div id="login-email-step">
+		<label for="login-email" id="login-email-label">邮箱</label>
+		<div class="input-wrap">
+		  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m4 7 8 6 8-6"></path></svg>
+		  <input id="login-email" type="email" autocomplete="email" maxlength="64" placeholder="name@example.com" autofocus>
+		</div>
+	  </div>
+	  <div id="login-code-step" hidden>
+		<label for="login-code" id="login-code-label">6 位验证码</label>
+		<div class="input-wrap">
+		  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"></path></svg>
+		  <input id="login-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000">
+		</div>
+		<div class="auth-code-actions">
+		  <button class="auth-cancel" id="login-resend" type="button">重新获取</button>
+		  <button class="auth-cancel" id="login-change-email" type="button">更换邮箱</button>
+		</div>
+	  </div>
+      <p class="auth-error" id="auth-error" role="alert"></p>
+      <button class="primary-button" id="login-button" type="submit">下一步</button>
+	  <label class="auth-language" for="login-language"><span id="login-language-label">语言</span>
+		<select id="login-language">
+		  <option value="auto" id="login-language-auto">跟随浏览器</option>
+		  <option value="zh-CN">简体中文</option>
+		  <option value="en">English</option>
+		</select>
+	  </label>
+	  <small id="login-security-note">验证码 10 分钟内有效，60 秒后可重发。远程访问必须使用 HTTPS。</small>
+    </form>
+  </div>
+
+  <div class="native-handoff-gate" id="native-handoff-gate" hidden>
+	<section class="native-handoff-dialog" role="alertdialog" aria-modal="true" aria-labelledby="native-handoff-title" aria-describedby="native-handoff-summary native-handoff-boundary" tabindex="-1">
+	  <span class="brand-mark auth-mark" aria-hidden="true"><span></span><span></span></span>
+	  <p class="eyebrow">NATIVE VIEWER SIGN-IN</p>
+	  <h2 id="native-handoff-title">批准原生 Viewer 登录</h2>
+	  <p id="native-handoff-summary">请逐项核对。这只会签发一次短期账号会话，不会替原生端执行远控操作。</p>
+	  <dl class="native-handoff-details">
+		<div><dt>实例</dt><dd id="native-handoff-instance">--</dd></div>
+		<div><dt>申请账号</dt><dd id="native-handoff-account">--</dd></div>
+		<div><dt>原生客户端</dt><dd id="native-handoff-client">--</dd></div>
+		<div><dt>本次操作</dt><dd id="native-handoff-operation">--</dd></div>
+		<div><dt>目标设备</dt><dd id="native-handoff-device">--</dd></div>
+		<div><dt>精确对象</dt><dd id="native-handoff-operand">--</dd></div>
+		<div><dt>身份要求</dt><dd id="native-handoff-recent">--</dd></div>
+		<div><dt>剩余时间</dt><dd id="native-handoff-expiry">--</dd></div>
+	  </dl>
+	  <p class="native-handoff-status" id="native-handoff-status" role="status"></p>
+	  <div class="native-handoff-actions">
+		<button class="primary-button" id="native-handoff-approve" type="button">核对无误并批准</button>
+		<button class="secondary-button" id="native-handoff-reauthenticate" type="button" hidden>先完成近期身份确认</button>
+		<button class="secondary-button is-danger" id="native-handoff-deny" type="button">拒绝请求</button>
+		<button class="secondary-button" id="native-handoff-dismiss" type="button" hidden>返回开野远程</button>
+	  </div>
+	  <small id="native-handoff-boundary">浏览器只收到公开请求 ID；轮询令牌仅保留在发起请求的原生进程中。目标对象会被摘要绑定到 Agent 签名授权，中继看不到文件名、端口或唤醒目标。批准不绕过账号角色、设备范围、Viewer 信任或被控端策略。</small>
+	</section>
+  </div>
+
+  <div class="auth-gate" id="invitation-gate" hidden>
+	<form class="auth-card invitation-card" id="invitation-form">
+      <span class="brand-mark auth-mark" aria-hidden="true"><span></span><span></span></span>
+	  <p class="eyebrow" id="invitation-eyebrow">TEAM INVITATION</p>
+	  <h2 id="invitation-title">接受团队邀请</h2>
+      <p id="invitation-description">设置仅属于你的本地密码；下一步必须登记 TOTP，账号才会创建。</p>
+      <div id="invitation-password-step">
+        <label for="invitation-password">新密码</label>
+        <input id="invitation-password" type="password" autocomplete="new-password" maxlength="1024" required>
+        <label for="invitation-password-confirm">确认新密码</label>
+        <input id="invitation-password-confirm" type="password" autocomplete="new-password" maxlength="1024" required>
+      </div>
+      <div class="invitation-totp-step" id="invitation-totp-step" hidden>
+        <strong id="invitation-account">正在准备账号…</strong>
+        <label for="invitation-totp-secret">认证器密钥</label>
+        <code id="invitation-totp-secret">--</code>
+        <label for="invitation-totp-uri">配置 URI</label>
+        <code id="invitation-totp-uri">--</code>
+        <label for="invitation-totp-code">认证器动态验证码</label>
+        <input id="invitation-totp-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6 位验证码">
+      </div>
+      <div class="invitation-recovery-step" id="invitation-recovery-step" hidden>
+		<strong id="invitation-recovery-title">账号已创建。请立即离线保存恢复码</strong>
+        <ol id="invitation-recovery-list"></ol>
+        <button class="secondary-button" id="copy-invitation-recovery" type="button">复制全部恢复码</button>
+      </div>
+      <p class="auth-error" id="invitation-error" role="alert"></p>
+      <button class="primary-button" id="invitation-submit" type="submit">继续设置认证器</button>
+      <button class="auth-cancel" id="invitation-cancel" type="button">取消</button>
+	  <small id="invitation-security-note">邀请 token、密码、TOTP 密钥与恢复码都不会写入审计或日志；恢复码只显示这一次。</small>
+    </form>
+  </div>
+
+  <div class="device-detail" id="device-detail" hidden>
+    <button class="device-detail-backdrop" id="device-detail-backdrop" type="button" aria-label="关闭设备详情"></button>
+    <aside class="device-detail-panel" role="dialog" aria-modal="true" aria-labelledby="device-detail-title">
+      <header class="device-detail-header">
+        <div><p class="eyebrow">DEVICE DETAILS</p><h2 id="device-detail-title">设备详情</h2><p id="device-detail-subtitle">--</p></div>
+        <button class="device-detail-close" id="device-detail-close" type="button" aria-label="关闭设备详情">×</button>
+      </header>
+      <div class="device-detail-status"><span class="device-status" id="detail-status"><i></i>离线</span><span id="detail-favorite-label">普通设备</span></div>
+      <dl class="device-detail-facts">
+        <div><dt>Agent 名称</dt><dd id="detail-agent-name">--</dd></div>
+        <div><dt>设备 ID</dt><dd id="detail-device-id">--</dd></div>
+        <div><dt>操作系统</dt><dd id="detail-platform">--</dd></div>
+        <div><dt>Agent 版本</dt><dd id="detail-version">--</dd></div>
+        <div><dt>设备公钥指纹</dt><dd id="detail-fingerprint">--</dd></div>
+        <div><dt>Relay 目录画面尺寸</dt><dd id="detail-resolution">--</dd></div>
+        <div><dt>首次加入</dt><dd id="detail-created">--</dd></div>
+        <div><dt>最后在线</dt><dd id="detail-last-seen">--</dd></div>
+        <div><dt>最近远控</dt><dd id="detail-last-connected">从未连接</dd></div>
+      </dl>
+      <form class="device-settings-form" id="device-settings-form" data-roles="owner admin">
+        <h3>本实例中的设备设置</h3>
+        <p>这些信息只保存在自托管控制面，不会改写 Agent 报告的系统名称。</p>
+        <label for="device-alias">显示别名</label>
+        <input id="device-alias" maxlength="80" placeholder="例如：剪辑工作站">
+        <label for="device-group">设备分组</label>
+        <input id="device-group" maxlength="40" list="known-device-groups" placeholder="例如：工作室">
+        <datalist id="known-device-groups"></datalist>
+        <label for="device-notes">备注</label>
+        <textarea id="device-notes" maxlength="500" rows="4" placeholder="位置、用途或本机注意事项"></textarea>
+        <label class="favorite-device"><input id="device-favorite" type="checkbox"><span>置顶到设备列表前方</span></label>
+        <button class="primary-button" id="save-device-settings" type="submit">保存设备设置</button>
+      </form>
+      <form class="device-settings-form" id="device-trust-policy-form" data-roles="owner admin" hidden>
+        <h3>受签团队 Host 运行上限</h3>
+        <p>中心只签发“额外上限”，Agent 必须预置独立公钥才会接受；可信租期、会话时长和能力都与本机设置取更严格值。策略不会远程改写本机设置，放宽也不会恢复当前会话已收回的能力。</p>
+        <label for="device-team-trust-limit">团队最长免码信任期限</label>
+        <select id="device-team-trust-limit">
+          <option value="">不增加团队限制</option>
+          <option value="8h">最多 8 小时</option>
+          <option value="7d">最多 7 天</option>
+          <option value="30d">最多 30 天</option>
+          <option value="manual">允许本机选择手动撤销</option>
+        </select>
+        <label for="device-team-session-duration">团队最长活动会话</label>
+        <select id="device-team-session-duration">
+          <option value="30m">最多 30 分钟</option>
+          <option value="1h">最多 1 小时</option>
+          <option value="4h">最多 4 小时</option>
+          <option value="manual">跟随本机手动断开</option>
+        </select>
+        <fieldset class="team-policy-capabilities"><legend>团队允许的能力上限</legend>
+          <label><input type="checkbox" data-device-team-capability="screen" checked><span>画面</span></label>
+          <label><input type="checkbox" data-device-team-capability="control" checked><span>键鼠控制</span></label>
+          <label><input type="checkbox" data-device-team-capability="clipboard" checked><span>剪贴板</span></label>
+          <label><input type="checkbox" data-device-team-capability="files" checked><span>文件</span></label>
+          <label><input type="checkbox" data-device-team-capability="terminal" checked><span>终端</span></label>
+          <label><input type="checkbox" data-device-team-capability="ports" checked><span>端口转发</span></label>
+          <label><input type="checkbox" data-device-team-capability="audio" checked><span>系统音频</span></label>
+          <label><input type="checkbox" data-device-team-capability="wake" checked><span>网络唤醒</span></label>
+          <label><input type="checkbox" data-device-team-capability="power" checked><span>电源操作</span></label>
+        </fieldset>
+        <p id="device-team-trust-status">尚未配置。中心状态不等于 Agent 已执行；请以被控端 Host 页面为准。</p>
+		<div class="device-agent-policy-receipt" id="device-agent-policy-receipt" hidden>
+		  <label for="device-agent-policy-receipt-select">可携带的 Agent 策略接受证据</label>
+		  <select id="device-agent-policy-receipt-select"></select>
+		  <button class="secondary-button" id="download-device-agent-policy-receipt" type="button">下载双签名回执</button>
+		  <p id="device-agent-policy-receipt-status" role="status" aria-live="polite">下载后请用独立审计公钥离线验签。</p>
+		</div>
+        <button class="primary-button" id="save-device-trust-policy" type="submit">签发并下发策略</button>
+		<div id="device-team-key-rotation" hidden>
+		  <h4>候选签名密钥就绪探测</h4>
+		  <p id="device-team-key-rotation-status">尚未配置候选密钥。</p>
+		  <button class="secondary-button" id="probe-device-team-key" type="button">让在线 Agent 验证候选密钥</button>
+		</div>
+      </form>
+      <section class="device-relay-agent-probe" id="device-relay-agent-probe" data-roles="owner admin" aria-labelledby="device-relay-agent-probe-title">
+        <h3 id="device-relay-agent-probe-title">被控端 TURN 数据面检查</h3>
+        <p id="device-relay-agent-probe-status" aria-live="polite">尚未运行。</p>
+        <button class="secondary-button" id="probe-device-relay-data-plane" type="button" aria-describedby="device-relay-agent-probe-boundary">从此 Agent 的网络位置验证</button>
+        <p id="device-relay-agent-probe-boundary">需要近期身份确认和在线 Agent；会向此设备临时下发两组短期 TURN 凭据，并由 Agent 实际创建两个 relay-only allocation、回显随机数据。最多 20 秒且每台设备 5 分钟限频；页面与审计不会收到凭据、候选地址或原始网络错误。</p>
+      </section>
+      <section class="device-tool-launcher" data-roles="owner admin member" aria-labelledby="device-tool-launcher-title">
+        <h3 id="device-tool-launcher-title">最小权限工具启动器</h3>
+        <p>这里只准备本次请求或原生交接，不会自动联网、启动命令、监听端口或传输文件。文件与终端均不请求屏幕，也不采集远端像素；Host P2P-only 或 Viewer 本次获批“严格 P2P”时，运行中的获权工具会话才按需创建 STUN-only WebRTC。端口映射由原生 Viewer 提供本机回环监听。</p>
+        <div class="device-tool-launcher-actions">
+          <button class="secondary-button" id="detail-files" type="button" data-roles="owner admin member">准备文件传输</button>
+          <button class="secondary-button" id="detail-terminal" type="button" data-roles="owner admin member">准备命令终端</button>
+          <button class="secondary-button" id="detail-ports" type="button" data-roles="owner admin member" aria-expanded="false" aria-controls="native-port-handoff">准备端口映射（原生）</button>
+        </div>
+        <section class="native-port-handoff" id="native-port-handoff" aria-labelledby="native-port-handoff-title" hidden>
+          <h4 id="native-port-handoff-title">交给原生 Viewer</h4>
+          <p>浏览器不能创建供数据库、SSH 或其他本机应用连接的 TCP 监听器。参数片段与可下载计划均不含账号、密码、TOTP、协助码、Token、身份路径、Pin 或 Grant；计划会明确包含当前实例源、设备 ID 和两个端口，不会探测端口或连接设备。</p>
+          <dl>
+            <div><dt>目标设备</dt><dd id="native-port-device">--</dd></div>
+            <div><dt>控制端监听</dt><dd id="native-port-listener">127.0.0.1:2222</dd></div>
+            <div><dt>被控端目标</dt><dd id="native-port-target">127.0.0.1:22</dd></div>
+          </dl>
+          <div class="native-port-fields">
+            <label for="native-port-local">控制端本机端口<input id="native-port-local" type="number" min="1" max="65535" step="1" inputmode="numeric" value="2222"></label>
+            <label for="native-port-remote">被控端白名单端口<input id="native-port-remote" type="number" min="1" max="65535" step="1" inputmode="numeric" value="22"></label>
+          </div>
+          <label for="native-port-fragment">非秘密参数片段</label>
+          <code id="native-port-fragment">--</code>
+          <label for="native-port-plan-preview">规范本机计划预览</label>
+          <pre id="native-port-plan-preview" tabindex="0">--</pre>
+          <p class="native-port-note" id="native-port-note">下载后的计划可由 <code>openfield-viewer port-forward -plan-file</code> 直接读取；也可配合 owner-only 的 <code>-profile-file</code> 复用账号名和受保护文件路径。运行时可另加 <code>-transport auto|relay|p2p</code> 明确选择这一条命令的路径；该值不写入计划或配置，不能覆盖被控端本机上限，显式 P2P 失败不会回退。配置不保存密码/TOTP 内容，且必须与计划的实例源精确一致。交互终端可显式选择 <code>-credential-prompt</code> 无回显读取本次密码和按需 TOTP；它不会从桌面入口、管道或配置自动启用。被控端仍须明确开启端口能力并把目标端口加入回环白名单。</p>
+          <div class="native-port-actions">
+            <button class="secondary-button" id="copy-native-port-fragment" type="button">复制参数片段</button>
+            <button class="secondary-button" id="download-native-port-plan" type="button">下载本机计划</button>
+            <button class="secondary-button" id="close-native-port-handoff" type="button">收起</button>
+          </div>
+        </section>
+      </section>
+      <div class="device-detail-actions">
+		<button class="secondary-button" id="detail-copy-link" type="button">复制设备页面链接</button>
+        <button class="primary-button" id="detail-connect" type="button" data-roles="owner admin member">使用本机信任连接</button>
+        <button class="secondary-button" id="detail-wake" type="button" data-roles="owner admin member">通过此设备唤醒同网段白名单</button>
+        <button class="danger-button" id="detail-power" type="button" data-roles="owner admin member">请求此设备关机或重启</button>
+        <button class="danger-button" id="detail-revoke" type="button" data-roles="owner admin">撤销设备身份</button>
+      </div>
+	  <p class="device-link-note">设备页面链接只包含稳定设备 ID，不包含账号、别名、指纹、协助码或会话凭据；设备 ID 仍会进入浏览器历史和访问日志，应按隐私敏感标识处理。打开链接只查看当前账号可见的设备详情，不会自动连接。</p>
+      <p class="device-danger-note">撤销会立即断开 Agent 和当前会话；原设备私钥之后不能重新上线，但不会退出当前浏览器或远程擦除该 Host 的本机设置。此操作也不同于撤销某个控制设备的本机免码信任。</p>
+    </aside>
+  </div>
+
+  <div class="account-lifecycle-confirm" id="account-lifecycle-confirm" hidden>
+    <button class="account-lifecycle-backdrop" id="account-lifecycle-backdrop" type="button" aria-label="取消账号或 Host 生命周期操作"></button>
+    <section class="account-lifecycle-dialog" role="alertdialog" aria-modal="true" aria-labelledby="account-lifecycle-title" aria-describedby="account-lifecycle-summary account-lifecycle-boundary" tabindex="-1">
+      <p class="eyebrow">ACCOUNT &amp; HOST LIFECYCLE</p>
+      <h2 id="account-lifecycle-title">确认操作范围</h2>
+      <p class="account-lifecycle-summary" id="account-lifecycle-summary">正在核对本次操作会影响的对象。</p>
+      <dl class="account-lifecycle-facts">
+        <div><dt>会发生</dt><dd id="account-lifecycle-effect">--</dd></div>
+        <div><dt>不会发生</dt><dd id="account-lifecycle-preserved">--</dd></div>
+      </dl>
+      <p class="account-lifecycle-boundary" id="account-lifecycle-boundary">登录会话、Viewer 控制身份、账号授权、Host 身份、本机信任与 SessionGrant 是不同生命周期。</p>
+      <div class="account-lifecycle-actions">
+        <button class="secondary-button" id="account-lifecycle-cancel" type="button">取消</button>
+        <button class="danger-button" id="account-lifecycle-apply" type="button">确认</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="session" id="session" aria-hidden="true">
+    <header class="session-bar">
+      <div class="session-device">
+        <button class="session-brand" type="button" aria-label="OpenFieldRemote"><span class="brand-mark small"><span></span><span></span></span></button>
+        <div><strong id="session-name">正在连接…</strong><span><i id="session-dot"></i><span id="session-status">建立安全通道</span></span></div>
+      </div>
+      <div class="session-stats" aria-label="连接指标">
+        <span><b id="stat-fps">--</b> FPS</span>
+        <span><b id="stat-resolution">--</b> 画面</span>
+				<span><b id="stat-rtt">--</b> RTT</span>
+				<span><b id="stat-bitrate">--</b> 接收</span>
+        <span><b id="stat-duration">00:00</b> 时长</span>
+      </div>
+      <div class="session-actions">
+		<span class="session-dock-label" id="session-dock-label" hidden>页内小窗 · 仅观看</span>
+		<label class="display-picker" id="display-picker" hidden title="每个 Viewer 会话独立选择显示器，不影响同一主机上的其他观看者">
+			<span>显示器</span>
+			<select id="session-display" aria-label="远端显示器"></select>
+		</label>
+        <div class="mode-switch" role="group" aria-label="会话模式">
+          <button type="button" data-mode="watch" class="is-active" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg>只看</button>
+          <button type="button" data-mode="control" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 3 14 9-6 2-3 6L5 3Z"></path></svg>控制</button>
+        </div>
+        <button class="session-icon" id="session-panel-toggle" type="button" aria-label="关闭会话设置" aria-controls="session-panel" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1A1.7 1.7 0 0 0 9 4.6 1.7 1.7 0 0 0 10 3v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"></path></svg></button>
+		<button class="session-icon" id="session-dock-button" type="button" aria-label="缩小为页内小窗，仅观看" aria-pressed="false" title="缩小为页内小窗；进入后会切回只看" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"></path></svg></button>
+        <button class="session-icon" id="fullscreen-button" type="button" aria-label="全屏"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"></path></svg></button>
+      </div>
+      <button class="disconnect-button" id="disconnect-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6V3h4v3M8 8a7 7 0 1 0 8 0"></path></svg>断开</button>
+    </header>
+    <div class="session-body">
+      <div class="screen-stage" id="screen-stage" tabindex="0">
+        <div class="screen-loading" id="screen-loading"><span class="loader"><i></i><i></i><i></i></span><strong id="screen-loading-title">正在等待远端画面</strong><p id="screen-loading-detail">首次连接可能需要授予屏幕录制权限</p></div>
+        <canvas id="remote-screen" role="img" aria-label="远端桌面画面"></canvas>
+		<video id="remote-rtp-video" autoplay muted playsinline hidden aria-hidden="true"></video>
+		<audio id="remote-rtp-audio" autoplay hidden aria-hidden="true"></audio>
+        <div class="control-hint" id="control-hint" role="status" aria-live="polite" aria-atomic="true" aria-hidden="false"><kbd>只看模式</kbd><span>切换到“控制”后才能操作远端电脑</span></div>
+        <div class="touch-control-hint" id="touch-control-hint" role="status" aria-live="polite" aria-atomic="true" aria-hidden="true" hidden><kbd>单指直控</kbd><span>轻触=左键点击 · 拖动=左键拖动；先轻触定位后可右键</span></div>
+        <div class="touch-control-tools" id="touch-control-tools" role="group" aria-label="触控辅助鼠标操作" aria-hidden="true" hidden>
+          <button id="touch-right-click" type="button" data-touch-input="right_click">右键</button>
+          <button id="touch-scroll-up" type="button" data-touch-input="scroll_up" aria-label="向上滚动一步">向上</button>
+          <button id="touch-scroll-down" type="button" data-touch-input="scroll_down" aria-label="向下滚动一步">向下</button>
+        </div>
+      </div>
+      <aside class="session-panel" id="session-panel" aria-label="会话设置">
+        <div class="panel-grabber"></div>
+        <div class="panel-title"><div><p class="eyebrow">SESSION</p><h2>会话设置</h2></div><div class="panel-title-actions"><span class="live-badge"><i></i>LIVE</span><button id="session-panel-close" type="button" aria-label="关闭会话设置">×</button></div></div>
+        <div class="session-panel-tabs" role="tablist" aria-label="会话设置分类">
+          <button id="session-tab-overview" type="button" role="tab" aria-selected="true" aria-controls="session-panel-overview" tabindex="0" data-session-panel-tab="overview">概览</button>
+          <button id="session-tab-display" type="button" role="tab" aria-selected="false" aria-controls="session-panel-display" tabindex="-1" data-session-panel-tab="display">画面</button>
+          <button id="session-tab-tools" type="button" role="tab" aria-selected="false" aria-controls="session-panel-tools" tabindex="-1" data-session-panel-tab="tools">工具</button>
+          <button id="session-tab-authorization" type="button" role="tab" aria-selected="false" aria-controls="session-panel-authorization" tabindex="-1" data-session-panel-tab="authorization">授权</button>
+        </div>
+        <div class="session-operation-notice" id="session-operation-notice" role="status" aria-live="polite" hidden>
+          <div><strong id="session-operation-title"></strong><button id="session-operation-dismiss" type="button" aria-label="关闭本条会话问题">×</button></div>
+          <p id="session-operation-detail"></p>
+          <code id="session-operation-code"></code>
+          <button id="session-operation-action" type="button"></button>
+        </div>
+        <section id="session-panel-overview" role="tabpanel" aria-labelledby="session-tab-overview" data-session-panel-view="overview">
+          <dl>
+            <div><dt>设备 ID</dt><dd id="panel-device-id">--</dd></div>
+            <div><dt>会话 ID</dt><dd id="panel-session-id">--</dd></div>
+            <div><dt>设备指纹</dt><dd id="panel-identity">未验证</dd></div>
+            <div><dt>操作系统</dt><dd id="panel-platform">--</dd></div>
+            <div><dt>传输模式</dt><dd id="panel-transport">Relay · JPEG 增量帧</dd></div>
+            <div><dt>访问授权</dt><dd id="panel-authorization">临时协助</dd></div>
+            <div><dt>网络往返</dt><dd id="panel-rtt">--</dd></div>
+            <div><dt>接收码率</dt><dd id="panel-bitrate">--</dd></div>
+            <div><dt>画面缺口</dt><dd id="panel-gaps">0</dd></div>
+            <div><dt>帧类型</dt><dd id="panel-frame-mix">完整 0 · 区域 0</dd></div>
+            <div><dt>平均更新面积</dt><dd id="panel-frame-coverage">--</dd></div>
+            <div><dt>关键帧恢复</dt><dd id="panel-keyframe-recoveries">0</dd></div>
+            <div><dt>画面编码</dt><dd id="panel-codec">正在协商</dd></div>
+			<div><dt>画面需求</dt><dd id="panel-screen-demand">正在探测 Agent</dd></div>
+            <div><dt>资源策略</dt><dd id="panel-stream-profile">等待 Agent</dd></div>
+            <div><dt>接收反馈</dt><dd id="panel-network-feedback">等待 Agent</dd></div>
+			<div><dt>端点流水线</dt><dd id="panel-pipeline-stages">等待 Agent</dd></div>
+			<div><dt>原生流状态</dt><dd id="panel-native-flow">等待 Agent</dd></div>
+			<div><dt>源端媒体节奏</dt><dd id="panel-source-pacing">等待 Agent</dd></div>
+			<div><dt>浏览器流水线</dt><dd id="panel-browser-pipeline">等待认证画面</dd></div>
+			<div><dt>RTP 视频接收</dt><dd id="panel-rtp-video-stats">当前未使用标准 H.264 RTP 视频轨</dd></div>
+			<div><dt>RTP 反馈闭环</dt><dd id="panel-video-transport">当前未使用标准 H.264 RTP 视频轨</dd></div>
+            <div><dt>权限</dt><dd id="panel-mode">只看</dd></div>
+          </dl>
+		  <div class="session-health-card" id="session-health-card" data-status="waiting" aria-live="polite" aria-atomic="true"><div><strong id="session-health-title">等待安全画面</strong><span id="session-health-status">本地规则</span></div><p id="session-health-summary">建立已认证画面后，才会在本页解释当前传输与资源样本。</p><ul id="session-health-evidence" aria-label="会话健康判断依据"></ul><button id="session-health-action" type="button" hidden></button><small>只读取本次已认证会话的内存指标，不读取画面、账号、设备、地址或内容，不上传，也不会自动修改画质或启动采集。浏览器流水线只在本页内存保留当前路径最近 16 个已认证显示帧的相对耗时，路径切换即清空；Canvas 提交不代表 GPU 已呈现，标准媒体轨的内部解码不可拆分为逐帧阶段。标准 RTP 行只投影浏览器提供的有界累计量与最多 8 组增量，不保存 SSRC、track/mid/codec/transport/candidate ID、候选地址或 decoderImplementation；powerEfficientDecoder 只有浏览器主动披露时才显示，页面不会为此请求采集权限。两类状态都不会进入性能凭据、审计或上传。没有提醒不等于可用性承诺。</small></div>
+          <div class="diagnostic-card"><div><strong>连接诊断</strong><span>本地计算</span></div><p id="panel-fallback">等待传输路径</p><button id="copy-diagnostics" type="button">复制脱敏诊断摘要</button></div>
+          <div class="performance-profile-card"><div><strong>15 秒性能凭据</strong><span id="performance-profile-status" role="status" aria-live="polite">未采集</span></div><p>仅在你点击后记录本次已认证画面的相对时间、交付计数、往返和画面策略；不含账号、设备、会话、候选地址、内容、路径、文件名或墙上时钟。接收观测不是带宽容量，结果只在本页预览并由你下载，不会自动上传。</p><div class="performance-profile-actions"><button id="performance-profile-start" type="button" disabled>开始 15 秒采集</button><button id="performance-profile-download" type="button" disabled>下载规范凭据</button></div><pre id="performance-profile-preview" tabindex="0" aria-label="性能凭据脱敏内容预览" hidden></pre></div>
+        </section>
+        <section id="session-panel-display" role="tabpanel" aria-labelledby="session-tab-display" data-session-panel-view="display" hidden>
+          <div class="session-panel-intro"><strong>只影响当前连接</strong><p>会话偏好不会修改主机设置，也不能突破主机资源策略或网络收紧后的有效上限。</p></div>
+          <div class="quality-card"><div><span>画面质量</span><strong id="stream-profile-label">等待 Agent</strong></div><label class="quality-choice" for="session-quality"><span>流畅与清晰</span><select id="session-quality" disabled><option value="host">跟随主机</option><option value="clarity">清晰优先</option><option value="smooth">流畅优先</option></select></label><label class="quality-choice" for="session-frame-rate"><span>帧率上限</span><select id="session-frame-rate" disabled><option value="0">跟随主机</option><option value="60">最高 60 FPS</option><option value="30">最高 30 FPS</option><option value="15">最高 15 FPS</option><option value="8">最高 8 FPS</option><option value="4">最高 4 FPS</option></select></label><label class="quality-choice" for="session-bandwidth"><span>带宽上限</span><select id="session-bandwidth" disabled><option value="0">跟随主机</option><option value="4096">最高 4 Mbps</option><option value="2048">最高 2 Mbps</option><option value="1024">最高 1 Mbps</option><option value="512">最高 512 kbps</option></select></label><label class="quality-choice" for="session-resolution"><span>分辨率上限</span><select id="session-resolution" disabled><option value="host">跟随主机</option><option value="native">原始分辨率</option><option value="1440p">最高 1440p</option><option value="1080p">最高 1080p</option><option value="720p">最高 720p</option></select></label><div class="quality-track"><i id="stream-quality-indicator"></i></div><p id="stream-profile-detail">实际帧率、编码质量、媒体预算、分辨率上限和资源降级原因由端到端加密元数据提供</p></div>
+          <div class="picture-in-picture-card" id="screen-demand-control-card"><div><strong>暂停画面与控制</strong><span id="screen-demand-control-status" role="status" aria-live="polite" aria-atomic="true">等待安全会话</span></div><p>只暂停当前 Viewer 的画面采集和远端输入，不结束会话；系统声音、文件、终端等已授权工具保持，其他 Viewer 不受影响。这不是被控端隐私屏或授权开关。</p><button id="screen-demand-control-button" type="button" aria-pressed="false" disabled>暂停此 Viewer 画面</button></div>
+          <div class="picture-in-picture-card"><div><strong>本地画面快照</strong><span id="screen-snapshot-status" role="status" aria-live="polite">等待首个认证画面</span></div><p>只在当前浏览器把已认证、已经显示的远端画布编码为 PNG；不会请求新的远端画面，也不会把图片、文件名或时间上传到 Server、Relay、审计或诊断。每次下载或写入本机图像剪贴板都必须由你点击；页面内不缓存图片，断线后没有可复用快照。已经下载或复制到操作系统的内容仍由你管理。</p><div class="clipboard-actions"><button id="screen-snapshot-download" type="button" disabled>下载 PNG</button><button id="screen-snapshot-copy" type="button" disabled>复制图像到本机</button></div></div>
+          <div class="picture-in-picture-card"><div><strong>小窗观看（Alpha）</strong><span id="picture-in-picture-status">正在检查浏览器</span></div><p>进入此页会在本地准备一条静音画面流；只有你点击后才请求系统小窗。画面只来自本次已认证画布，不包含系统声音，也不在小窗内接收键鼠、剪贴板、文件或终端操作。</p><button id="picture-in-picture-button" type="button" disabled>打开小窗</button><video id="picture-in-picture-video" muted playsinline aria-hidden="true" hidden></video></div>
+        </section>
+        <section id="session-panel-tools" role="tabpanel" aria-labelledby="session-tab-tools" data-session-panel-view="tools" hidden>
+          <div class="session-panel-intro"><strong>按本次 Grant 开放</strong><p>未获授权的工具不会出现在这里；重连不会继承上一条临时会话的权限。</p></div>
+          <div class="session-tools-empty" id="session-tools-empty">本会话没有获得键鼠控制、剪贴板、文件、终端、系统声音、局域网唤醒或远程电源权限。</div>
+          <div class="clipboard-card" id="key-chord-card" hidden><div><strong>组合键面板</strong><span id="key-chord-status" role="status" aria-live="polite">等待控制授权</span></div><div class="clipboard-actions" id="key-chord-buttons" role="group" aria-label="发送远端组合键"></div><p>每次点击只发送界面列出的一个物理组合键：整组作为一个端到端加密控制命令进入 Agent，并在同一次输入事务中按下、反向释放；中途失败会尽力回滚，未释放的键仍进入断线与收权清理。Agent 会通过独立加密元数据回报队列、授权、暂停、画面目标或系统输入接口的固定执行结果，但“输入接口已接受”仍不代表目标应用响应。它不开放宏、脚本或任意命令，也不能发送 Windows 安全注意序列（Ctrl+Alt+Delete）。</p></div>
+          <div class="clipboard-card" id="cloud-keyboard-card" hidden><div><strong>云键盘 · 文字输入</strong><span id="cloud-keyboard-status" role="status" aria-live="polite">等待控制授权</span></div><textarea id="cloud-keyboard-text" rows="3" maxlength="256" enterkeyhint="send" autocomplete="off" autocapitalize="sentences" placeholder="在这里使用中文输入法或移动键盘，确认后发送到远端当前光标"></textarea><div class="clipboard-actions"><button id="cloud-keyboard-send" type="button">输入到远端</button><button id="cloud-keyboard-clear" type="button">清空</button></div><p>只发送已经确认的文字，不发送拼音候选、输入法状态、换行或 Tab；每次最多 256 个 Unicode 码点且不超过 1 KiB。文字沿用本会话的键鼠控制授权和端到端加密，不读取或改写两端剪贴板，也不会进入审计、诊断或 Relay 明文。发送后文字会保留到 Agent 返回加密执行确认；失败或八秒超时继续保留。“输入接口已接受”仍不代表当前应用已经采用；透明桌面 IME、死键和所有应用兼容性仍需单独验证。</p></div>
+          <div class="clipboard-card" id="clipboard-card" hidden><div><strong>文本剪贴板</strong><span id="clipboard-status">等待授权</span></div><textarea id="clipboard-text" rows="4" maxlength="32768" placeholder="只传输不含 NUL 的 UTF-8 文本，最大 32 KiB"></textarea><div class="clipboard-actions"><button id="clipboard-read" type="button">读取远端</button><button id="clipboard-write" type="button">发送远端</button><button id="clipboard-paste-local" type="button">粘贴本机</button><button id="clipboard-copy-local" type="button">复制本机</button></div><p>浏览器剪贴板 API 只会在你点击按钮时使用；远端内容先显示在上方，不会静默覆盖本机剪贴板。传输优先使用可靠点对点通道，不可用时自动回退端到端加密 Relay。</p></div>
+          <div class="clipboard-card" id="clipboard-image-card" hidden><div><strong>图片剪贴板（Alpha）</strong><span id="clipboard-image-status" role="status" aria-live="polite">等待授权</span></div><img id="clipboard-image-preview" alt="已验证的远端剪贴板 PNG 预览" hidden><div class="clipboard-actions"><button id="clipboard-image-read" type="button">读取远端图片</button><button id="clipboard-image-paste-local" type="button">从本机剪贴板发送</button><label class="secondary-button" for="clipboard-image-file">选择 PNG<input id="clipboard-image-file" type="file" accept="image/png,.png" hidden></label><button id="clipboard-image-copy-local" type="button" disabled>复制图像到本机</button><button id="clipboard-image-download" type="button" disabled>下载 PNG</button><button id="clipboard-image-clear" type="button" disabled>清除预览</button><button id="clipboard-image-cancel" type="button" hidden>取消</button></div><p>只处理静态 PNG，最大 8 MiB、单边不超过 8192 像素且总像素不超过 16777216。每次读取、发送、复制或下载都必须由你点击；远端图片先在当前页面内存中完成分块顺序、SHA-256、PNG 结构与浏览器解码校验，不会静默覆盖本机剪贴板，也不会持久保存。发送连续 15 秒无进展或总时长达到 2 分钟会失败清理；远端预览保留 2 分钟，也可立即手动清除。图片内容、摘要与尺寸不进入 Server、Relay 明文、审计或诊断；断线或收权会立即丢弃未完成传输和预览。</p></div>
+          <div class="clipboard-card" id="files-card" hidden><div><strong>文件与目录传输</strong><span id="files-status">等待授权</span></div><div class="clipboard-actions"><label class="secondary-button" for="file-upload">选择文件并入队<input id="file-upload" type="file" multiple hidden></label><button id="directory-upload" class="secondary-button" type="button">选择目录并入队</button><button id="files-refresh" type="button">刷新 Outbox</button><button id="files-download-all" type="button">全部加入队列</button><button id="file-cancel" type="button" hidden>取消当前项</button><button id="file-queue-clear" type="button" hidden>清空等待项</button><button id="file-queue-resume" type="button" hidden>继续后续任务</button></div><div id="files-list" class="file-list"></div><div id="file-transfer-queue" class="file-transfer-queue" role="status" aria-live="polite"></div><div id="file-progress" hidden><span id="file-progress-label">等待传输</span><progress id="file-progress-bar" max="1" value="0"></progress></div><p>上传只写入主机固定 Inbox，下载只读取主机固定 Outbox；单文件或完整目录快照最大 64 MiB、不覆盖同名目标，名称、路径、清单、摘要和内容均不进入审计。当前会话最多显式排入 16 项且始终串行执行；多文件选择整批校验后才入队，单项失败会暂停后续且绝不自动重试。队列只保留在当前页面内存，断线或文件收权立即清除；每项仍独立使用自己的摘要、身份绑定续传、确认与提交，不共享 token 或授权。浏览器提供显式目录句柄时，上传会保留空目录并生成最多 1,024 项、16 层的规范 OFD1 快照，完整校验后才由主机原子安装整棵树；接口缺失时不会降级读取隐式路径。Host→Web 目录下载先在当前浏览器严格复核完整 OFD1、路径、条目和摘要，再生成固定时间、STORE 模式且包含单一根目录的确定性 ZIP；这是安全的单归档交付，不冒充浏览器已原子安装本地目录。持久控制设备可在 24 小时内跨重连继续：上传暂存在主机，下载分块以非导出 AES-GCM 密钥加密后暂存在当前浏览器，完成、取消或不可恢复时清除；目录下载要求持久身份，临时访客不留续传状态。传输优先使用可靠点对点通道，并保留端到端加密 Relay 回退。</p></div>
+			<div class="clipboard-card" id="audio-card" tabindex="-1" hidden><div><strong>系统声音（Alpha）</strong><span id="audio-status">等待授权</span></div><div class="clipboard-actions"><button id="audio-resume" type="button">启用 / 恢复播放</button><label for="audio-volume">音量 <input id="audio-volume" type="range" min="0" max="100" value="80"></label></div><p>只接收被控端系统播放声音，不请求或开启麦克风。安全上下文会先探测 WebCodecs，再通过加密元数据逐会话协商 OAP3 Opus；浏览器或 Agent 编解码器不可用、拒绝或背压时明确回退到 OAP2 PCM16。标准 Opus RTP 路径会在当前认证协商内订阅去标识化 RTCP 摘要，仅显示整数丢包率、封顶抖动与累计 NACK，不包含地址、SSRC 或声音内容；Agent 依据当前所有 Viewer 最差的新鲜接收报告，在 128 / 96 / 64 kbps 三档间保守调节共享 Opus 编码，并通过加密状态明确展示档位。两种编码都携带 48 kHz 采集帧时钟并使用独立端到端密钥；浏览器只保留有界抖动窗口，拥塞时丢弃旧块而不无限堆积延迟。macOS 的 OFS2 v5 画面使用同一源时钟：声音播放时以 WebAudio 为主时钟，画面主动计时请求封顶 80 ms，超限或浏览器节流会明确显示，不代表声卡与显示器已完成物理校准。固定采集状态仍经可靠 Relay 保持音频密钥加密；自动播放策略可能要求再次点击启用。</p></div>
+          <div class="clipboard-card terminal-card" id="terminal-card" hidden>
+            <div><strong>命令终端（Alpha）</strong><span id="terminal-status">等待授权</span></div>
+            <pre id="terminal-output" tabindex="0" aria-label="远端终端行式记录"></pre>
+            <textarea id="terminal-input" rows="2" maxlength="16384" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="终端输入" placeholder="输入命令，Enter 发送；Shift+Enter 换行"></textarea>
+            <div class="clipboard-actions"><button id="terminal-open" type="button">打开新终端</button><button id="terminal-render-mode" type="button" aria-pressed="false">使用交互终端</button><button id="terminal-focus" type="button" aria-pressed="false">进入行式专注</button><button id="terminal-interrupt" type="button">发送 Ctrl+C</button><button id="terminal-detach" type="button">保留 15 分钟</button><button id="terminal-close" type="button">结束进程</button><button id="terminal-clear" type="button">清空本地显示</button></div>
+            <div id="terminal-resume-list" class="file-transfer-queue" role="status" aria-live="polite"></div>
+            <p>终端以 Agent 所在系统账户运行，主机策略与本次会话 Grant 缺一不可；不会加载 shell 启动配置或历史记录。打开和页面几何变化会把规范 PTY 列/行通过终端专用端到端密钥发送；新端点会先协商可选回执，只有 Agent 成功调用本机 resize 并回传固定尺寸后才显示“已确认”。旧 Agent 不支持订阅时会明确显示“版本不提供回执”，不会伪造成功或循环重试；旧 Viewer 不订阅，新 Agent 也不会向它发送未知响应。“交互终端”在当前页解释常用 VT/xterm 控制序列、备用屏、颜色、宽字符、原始按键和括号粘贴；OSC 标题、超链接、剪贴板和未知设备控制不会执行，屏幕只由文本节点渲染。行式记录继续移除控制序列并保留有界文本，适合复制和兼容回退。专注只扩大当前卡片，不申请新权限或浏览器全屏；行式用 Escape 退出，交互模式把 Escape 发送到远端并用 Shift+Escape 退出专注。命令和输出使用独立端到端密钥，网关只转发密文，审计只记录开始、显式保留、续接和结束，不记录内容、按键或尺寸。普通断线、关页与“结束进程”都会终止当前进程；只有持久控制设备明确点击“保留 15 分钟”才创建内存任务，一次性续接凭据只存当前浏览器 IndexedDB，并绑定账号作用域、Viewer 指纹和目标设备。主机最多保留 4 项、每项只缓冲最后 256 KiB，Agent 退出、能力关闭或硬到期都会结束。当前交互基线不是完整全屏 TUI 或 xterm 兼容声明；浏览器、Windows ConPTY、Unix PTY、IME、辅助技术和复杂 TUI 仍须实机矩阵。</p>
+          </div>
+          <div class="clipboard-card wake-card" id="wake-card" hidden><div><strong>局域网唤醒</strong><span id="wake-status" role="status" aria-live="polite">等待白名单</span></div><div id="wake-targets" class="wake-targets" aria-live="polite"></div><p>目标名称和不透明 ID 只在已验证会话中端到端加密传输；MAC、广播地址、端口、网卡和重复次数不会进入账号云，也不能由浏览器指定。点击后只表示在线助手尝试从本机网络栈发送固定 Magic Packet；“已接受”不代表目标已经开机或可连接。同一会话 30 秒内只处理一次请求。</p></div>
+          <div class="clipboard-card wake-card" id="power-card" hidden><div><strong>远程关机与重启</strong><span id="power-status" role="status" aria-live="assertive">等待操作</span></div><div class="button-row"><button class="danger-button" id="power-shutdown" type="button">请求关机</button><button class="danger-button" id="power-restart" type="button">请求重启</button></div><p>这是破坏性操作。浏览器只能发送固定的 <code>shutdown</code> 或 <code>restart</code>，不能指定命令、延时、强制标志、用户或系统凭据。发送前还会在本浏览器确认；被控端策略可能要求 20 秒内本机批准，并始终保留执行前取消窗口。“系统已接受请求”不等于设备已经完成关机或重启。同一会话 60 秒内只接受一次请求。</p></div>
+        </section>
+        <section id="session-panel-authorization" role="tabpanel" aria-labelledby="session-tab-authorization" data-session-panel-view="authorization" hidden>
+          <div class="session-panel-intro"><strong id="session-capability-summary">等待被控端签署会话授权</strong><p>“未获授权”只表示请求未进入签名 Grant；“已收回”表示当前连接后来被进一步收紧。两者都不推测是主机策略、本机拒绝还是平台不可用。</p></div>
+          <div class="picture-in-picture-card" id="input-focus-request-card"><div><strong>请求操作权</strong><span id="input-focus-request-status" role="status" aria-live="polite" aria-atomic="true">等待安全会话</span></div><p>当本会话持有控制授权、但正在等待独占操作者交接时，可向被控端 Host 发送一条 2 分钟有效的请求。请求不会改变 Grant、输入门或当前操作者；只有 Host 明确批准后才会签发新的 15 分钟独占租约。请求者可在批准前主动撤回；Host 也可拒绝并静音本次会话的后续请求，但不会撤销既有授权。不会自动重试，也不会按连接顺序接管。</p><button id="input-focus-request-button" type="button" disabled>请求 Host 交给我操作</button><button class="secondary-button" id="input-focus-request-cancel" type="button" hidden>撤回操作权请求</button></div>
+          <div class="session-data-boundary" id="session-data-boundary" data-state="unavailable" aria-live="polite" aria-atomic="true">
+            <div><strong>会话数据与凭据边界</strong><span id="session-data-boundary-status">等待 Agent 签名证明</span></div>
+            <dl>
+              <div><dt>系统解锁凭据</dt><dd id="session-data-boundary-credential">尚未取得可验证声明</dd></div>
+              <div><dt>麦克风</dt><dd id="session-data-boundary-microphone">尚未取得可验证声明</dd></div>
+              <div><dt>系统声音</dt><dd id="session-data-boundary-audio">尚未取得可验证声明</dd></div>
+              <div><dt>会话偏好</dt><dd id="session-data-boundary-preferences">尚未取得可验证声明</dd></div>
+            </dl>
+            <p>这份声明由当前 Agent 身份针对本次 session 单独签名，Relay 只能转发。缺失或验签失败不会被包装成安全状态；它也不证明操作系统、第三方程序或自行修改的构建没有其他行为。</p>
+          </div>
+          <div class="fresh-session-receipt" id="fresh-session-receipt" role="status" aria-live="polite" aria-atomic="true" hidden>
+            <div><strong id="fresh-session-receipt-title">等待恢复后的新会话证明</strong><span>仅当前页</span></div>
+            <dl>
+              <div><dt>旧材料</dt><dd id="fresh-session-receipt-old">--</dd></div>
+              <div><dt>用户动作</dt><dd id="fresh-session-receipt-submit">--</dd></div>
+              <div><dt>主机授权</dt><dd id="fresh-session-receipt-grant">--</dd></div>
+              <div><dt>端到端加密</dt><dd id="fresh-session-receipt-e2ee">--</dd></div>
+            </dl>
+            <p>回执不含账号、设备、会话 ID、时间、签名或密钥，不写入持久存储；它只说明当前页面实际通过了本次 Grant 与 E2EE 验证，不代表网络或远端系统从未发生故障。</p>
+          </div>
+          <div class="session-capability-list" id="session-capability-list" aria-live="polite" tabindex="-1"></div>
+          <div class="session-capability-notice" id="session-capability-notice" role="status" hidden><strong id="session-capability-notice-title"></strong><p id="session-capability-notice-detail"></p><button id="session-reauthorize" type="button">结束并重新申请</button></div>
+          <div class="security-card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3.4 8.2 8 10 4.6-1.8 8-5 8-10V6l-8-3Z"></path><path d="m9 12 2 2 4-4"></path></svg><div><strong>自托管会话</strong><p id="session-security">传输安全取决于你的部署配置</p></div></div>
+          <p class="alpha-note" id="session-authorization-detail">Agent 在本机核验当前访问授权，并用持久 Ed25519 身份签署会话准入与临时密钥；画面、控制、文本剪贴板、文件、终端、系统声音、局域网唤醒与远程电源元数据使用独立应用层端到端密钥和认证序号。</p>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+  <template id="viewer-scripts">
+  <script src="/directory_snapshot.js" defer></script>
+  <script src="/performance_profile.js" defer></script>
+	<script src="/session_health.js" defer></script>
+	<script src="/account_inventory.js" defer></script>
+	<script src="/account_data.js" defer></script>
+	<script src="/account_retention.js" defer></script>
+	<script src="/team_policy_plan.js" defer></script>
+  <script src="/secure_runtime.js" defer></script>
+  <script src="/connection_recovery.js" defer></script>
+  <script src="/fresh_session_receipt.js" defer></script>
+  <script src="/session_data_boundary.js" defer></script>
+  <script src="/terminal_emulator.js" defer></script>
+  <script src="/terminal_geometry.js" defer></script>
+	<script src="/rtc_frame_window.js" defer></script>
+	<script src="/rtc_sdp_auth.js" defer></script>
+	<script src="/screen_decode_guard.js" defer></script>
+	<script src="/rtp_video_stats.js" defer></script>
+	<script src="/browser_pipeline.js" defer></script>
+	<script src="/screen_demand.js" defer></script>
+	<script src="/screen_host_policy.js" defer></script>
+	<script src="/account_access_summary.js" defer></script>
+	<script src="/account_service_boundary.js" defer></script>
+	<script src="/relay_runtime_status.js" defer></script>
+	<script src="/relay_evidence_matrix.js" defer></script>
+	<script src="/relay_monitor_alerts.js" defer></script>
+	<script src="/relay_operations_notifications.js" defer></script>
+	<script src="/relay_provider_pool.js" defer></script>
+	<script src="/viewer_turn_probe.js" defer></script>
+	<script src="/viewer_relay_monitor.js" defer></script>
+	<script src="/instance_policy_summary.js" defer></script>
+	<script src="/policy_templates.js" defer></script>
+	<script src="/settings_authority.js" defer></script>
+	<script src="/settings_search.js" defer></script>
+	<script src="/web_origin_identity.js" defer></script>
+	<script src="/web_install.js" defer></script>
+	<script src="/viewer_ready_media.js" defer></script>
+	<script src="/viewer_relay_lease.js" defer></script>
+	<script src="/viewer_agent_lease.js" defer></script>
+	<script src="/screen_delivery_lease.js" defer></script>
+	<script src="/native_port_handoff.js" defer></script>
+	<script src="/native_handoff_intent.js" defer></script>
+	<script src="/web_touch.js" defer></script>
+	<script src="/web_input.js" defer></script>
+	<script src="/web_session.js" defer></script>
+	<script src="/app.js" defer></script>
+  </template>
+</body>
+</html>
