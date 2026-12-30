@@ -2,7 +2,7 @@
 name: openfieldremote
 services:
   server:
-    image: ghcr.io/openfieldremote/openfieldremoteserver:latest
+    image: ghcr.io/openfieldremote/server:latest
     env_file: server.env
     # STUN, TURN and the limits per address need the real addresses and ports
     # of the devices, so the container uses the machine's network directly.

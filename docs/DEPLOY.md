@@ -61,7 +61,7 @@ docker compose up -d
 docker compose logs | grep setupCode
 ```
 
-To build the image yourself instead of downloading it, run `docker build -t ghcr.io/openfieldremote/openfieldremoteserver:latest .` in this repository first.
+To build the image yourself instead of downloading it, run `docker build -t ghcr.io/openfieldremote/server:latest .` in this repository first.
 
 The data is in the volume `openfieldremote_data`. `docker compose down --volumes` deletes it. If you use a certificate from a public authority, remove the `#` in front of its line in `compose.yaml`. The program runs as user 65532, which must be able to read the certificate files.
 

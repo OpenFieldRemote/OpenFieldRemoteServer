@@ -58,7 +58,7 @@ docker compose up -d
 docker compose logs | grep setupCode
 ```
 
-如果想自己构建镜像，先在本仓库里运行 `docker build -t ghcr.io/openfieldremote/openfieldremoteserver:latest .`。
+如果想自己构建镜像，先在本仓库里运行 `docker build -t ghcr.io/openfieldremote/server:latest .`。
 
 数据保存在卷 `openfieldremote_data` 里，`docker compose down --volumes` 会把它删掉。使用公共机构签发的证书时，去掉 `compose.yaml` 里对应那行前面的 `#`。程序以用户 65532 运行，证书文件要允许它读取。
 
