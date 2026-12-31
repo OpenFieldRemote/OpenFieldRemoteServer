@@ -49,7 +49,7 @@ jobs:
           tags: |
             ${{ env.IMAGE }}:${{ github.ref_name }}
             ${{ env.IMAGE }}:latest
-      # A draft: check the files, write the notes, then publish.
-      - run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "OpenFieldRemote Server ${GITHUB_REF_NAME#v}" --generate-notes dist/*
+      # A draft: add the app installers and their checksums, write the notes, then publish.
+      - run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "OpenFieldRemote ${GITHUB_REF_NAME#v}" --generate-notes dist/*
         env:
           GH_TOKEN: ${{ github.token }}

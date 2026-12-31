@@ -41,7 +41,7 @@ Finish each stage, show that it works, and only then start the next one. If some
 
 **3. First picture.** Sign in, register the viewer key, list the devices, connect to `/ws/viewer`, check the grant and show JPEG screen frames over the WebSocket relay. JPEG and the relay are enough for a complete session.
 
-You need a computer to connect to. Install an official app from <https://github.com/OpenFieldRemote/releases/releases/latest> on a second computer and enter the address of your own server in its server settings. This needs HTTPS, see `docs/DEPLOY.md`. Installing it, signing in on it and allowing screen recording are the person's job. Until then, write a small test host that speaks the host side of the specification and sends generated pictures. It lets you test everything automatically. A test host written by you repeats your own misunderstandings, so do not call the client compatible before it has worked with an official app.
+You need a computer to connect to. Install an official app from <https://github.com/OpenFieldRemote/OpenFieldRemoteServer/releases/latest> on a second computer and enter the address of your own server in its server settings. This needs HTTPS, see `docs/DEPLOY.md`. Installing it, signing in on it and allowing screen recording are the person's job. Until then, write a small test host that speaks the host side of the specification and sends generated pictures. It lets you test everything automatically. A test host written by you repeats your own misunderstandings, so do not call the client compatible before it has worked with an official app.
 
 **4. Input.** Pointer, buttons, wheel, keys and text. Release every pressed key and button when the window loses focus, the route changes or the session ends.
 

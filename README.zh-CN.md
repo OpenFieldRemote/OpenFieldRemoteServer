@@ -2,7 +2,7 @@
 
 # 开野远程服务器
 
-[官网](https://openfieldremote.com/zh-CN/) · [下载客户端](https://github.com/OpenFieldRemote/releases/releases/latest) · [部署服务器](docs/DEPLOY.zh-CN.md) · [协议文档](docs/spec/README.zh-CN.md) · [开发客户端](#开发自己的客户端) · [English](README.md)
+[官网](https://openfieldremote.com/zh-CN/) · [下载客户端](https://github.com/OpenFieldRemote/OpenFieldRemoteServer/releases/latest) · [部署服务器](docs/DEPLOY.zh-CN.md) · [协议文档](docs/spec/README.zh-CN.md) · [开发客户端](#开发自己的客户端) · [English](README.md)
 
 [开野远程](https://openfieldremote.com/zh-CN/)是一款远程桌面，这里是它的开源服务器端。把它部署到自己的 Linux 机器上，再在官方客户端的登录页填上服务器地址，就能使用。
 
@@ -75,7 +75,11 @@ OPENFIELD_MAIL_LOG=1 make run
 | `internal/webui` | 网页版（浏览器远程桌面）、管理后台和协助邀请页 |
 | `sdk/provider` | 可选外部服务的接口 |
 
-macOS、Windows、Linux、Android 和 iOS 客户端不开源，不在本仓库里。网页版可以控制电脑，但被控的电脑仍要安装客户端。
+macOS、Windows、Linux、Android 和 iOS 客户端不开源，代码不在本仓库里，安装包在 [Releases](https://github.com/OpenFieldRemote/OpenFieldRemoteServer/releases/latest) 下载。网页版可以控制电脑，但被控的电脑仍要安装客户端。
+
+## 许愿和反馈
+
+想要什么功能，可以[许愿](https://github.com/OpenFieldRemote/OpenFieldRemoteServer/issues/new?template=wish.yml)；服务器或客户端哪里不好用，可以[反馈问题](https://github.com/OpenFieldRemote/OpenFieldRemoteServer/issues/new?template=bug.yml)。内容是公开的，请不要写隐私信息。
 
 ## 许可证
 

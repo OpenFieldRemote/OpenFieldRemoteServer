@@ -1,0 +1,29 @@
+name: 许愿 · Make a wish
+description: 想要什么功能，写下来就行。Tell us which feature you want.
+title: "[许愿 · Wish] "
+labels: ["wish"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        我们的 AI 会帮大家把愿望做成功能，进展会在这里回复。提交前可以先搜一下，已经有人提过的，点个 👍 就行。
+        Our AI helps turn wishes into features, and progress is posted here. Search first: if your wish is already there, give it a 👍.
+
+        **这里是公开的。** 请不要写邮箱、设备码、验证码，也不要贴带隐私的截图。
+        **This page is public.** Leave out email addresses, device codes, verification codes and private screenshots.
+  - type: textarea
+    id: wish
+    attributes:
+      label: 你想要什么功能？ · What would you like?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: 什么时候会用到？ · When would you use it?
+  - type: dropdown
+    id: platforms
+    attributes:
+      label: 哪些平台？ · Which platforms?
+      multiple: true
+      options: [macOS, Windows, Linux, Android, iPhone / iPad, 网页版 · Web, 服务器 · Server]

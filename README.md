@@ -2,7 +2,7 @@
 
 # OpenFieldRemote Server
 
-[Website](https://openfieldremote.com) · [Get the apps](https://github.com/OpenFieldRemote/releases/releases/latest) · [Install the server](docs/DEPLOY.md) · [Protocol](docs/spec/README.md) · [Build a client](#build-your-own-client) · [简体中文](README.zh-CN.md)
+[Website](https://openfieldremote.com) · [Get the apps](https://github.com/OpenFieldRemote/OpenFieldRemoteServer/releases/latest) · [Install the server](docs/DEPLOY.md) · [Protocol](docs/spec/README.md) · [Build a client](#build-your-own-client) · [简体中文](README.zh-CN.md)
 
 The open-source server for [OpenFieldRemote](https://openfieldremote.com), a remote desktop. Run it on your own Linux machine and use it with the official apps: enter your server's address on the sign-in page.
 
@@ -75,7 +75,11 @@ Please give your client its own name and logo.
 | `internal/webui` | Web version (remote desktop in the browser), admin website and invitation page |
 | `sdk/provider` | Interface for optional external providers |
 
-The apps for macOS, Windows, Linux, Android and iOS are not open source and are not in this repository. The web version can control a computer, but the computer being controlled needs one of the apps.
+The apps for macOS, Windows, Linux, Android and iOS are not open source, and their code is not in this repository. Their installers are on the [release page](https://github.com/OpenFieldRemote/OpenFieldRemoteServer/releases/latest). The web version can control a computer, but the computer being controlled needs one of the apps.
+
+## Wishes and problems
+
+[Make a wish](https://github.com/OpenFieldRemote/OpenFieldRemoteServer/issues/new?template=wish.yml) for a feature or [report a problem](https://github.com/OpenFieldRemote/OpenFieldRemoteServer/issues/new?template=bug.yml), with the server or the apps. Issues are public, so leave out private details.
 
 ## License
 

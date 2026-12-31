@@ -1,0 +1,23 @@
+name: 反馈问题 · Report a problem
+description: 哪里不好用，告诉我们。Tell us what went wrong.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **这里是公开的。** 请不要写邮箱、设备码、验证码，也不要贴带隐私的截图。
+        **This page is public.** Leave out email addresses, device codes, verification codes and private screenshots.
+  - type: textarea
+    id: problem
+    attributes:
+      label: 发生了什么？ · What happened?
+      description: 怎么操作会出现，原本应该怎样。 · How to make it happen, and what you expected.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 平台和版本 · Platform and version
+      placeholder: macOS 15, 0.7.25
+    validations:
+      required: true
