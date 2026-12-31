@@ -53,7 +53,7 @@ import (
 	"github.com/OpenFieldRemote/OpenFieldRemoteServer/sdk/provider"
 )
 
-const version = "0.7.29"
+const version = "0.7.30"
 
 const sessionCookieName = "openfield_session"
 
@@ -206,6 +206,12 @@ func (a *storeAgentAuthorizer) RecordRelayEvent(ctx context.Context, event relay
 		metadata["routeChanges"] = event.RouteChanges
 		metadata["duration"] = event.Duration
 		metadata["bytes"] = event.Bytes
+		metadata["everDirect"] = event.EverDirect
+		metadata["directSeconds"] = event.DirectSeconds
+		metadata["turnSeconds"] = event.TURNSeconds
+		if event.RouteReason != "" {
+			metadata["routeReason"] = event.RouteReason
+		}
 	}
 	if event.Transport != "" {
 		metadata["transport"] = event.Transport

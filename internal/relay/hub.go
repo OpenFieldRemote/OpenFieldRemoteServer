@@ -282,6 +282,10 @@ type pendingAgentDataPlaneProbe struct {
 type viewerSession struct {
 	route                 string
 	routeChanges          int
+	routeSince            time.Time
+	directTime, turnTime  time.Duration
+	everDirect            bool
+	routeReason           string
 	controlCheck          func(context.Context) bool
 	controlChecking       bool
 	relayDisabled         bool
@@ -1841,7 +1845,7 @@ func (h *Hub) serveViewer(conn *protocol.Conn, remoteAddr string, accountAuthori
 		case "transport":
 			h.mu.Lock()
 			negotiated := viewer.viewerOffered && viewer.agentAnswered
-			viewer.selectRouteLocked(viewer.secure.Load() && viewer.peerTransport.Load() && negotiated && message.Transport == "webrtc", message.Route)
+			viewer.selectRouteLocked(h.now(), viewer.secure.Load() && viewer.peerTransport.Load() && negotiated && message.Transport == "webrtc", message.Route, message.Reason)
 			h.mu.Unlock()
 			viewer.enqueueControl(protocol.Message{Type: "transport", Transport: transportName(viewer.p2p.Load())})
 			h.notifyAgentSessions(agent)
@@ -2769,7 +2773,7 @@ func (h *Hub) prepareViewerWebRTC(viewer *viewerSession, directOnly bool) (proto
 	viewer.previousNegotiationID = ""
 	viewer.iceExpiresAt = 0
 	viewer.iceRenewAt = 0
-	viewer.selectRouteLocked(false, "")
+	viewer.selectRouteLocked(now, false, "", "")
 	negotiationID := viewer.negotiationID
 	agent := viewer.agent
 	iceServers := cloneICEServers(h.iceServers)
@@ -2864,7 +2868,7 @@ func (h *Hub) prepareViewerICETransition(viewer *viewerSession, currentNegotiati
 	viewer.previousNegotiationID = previousNegotiationID
 	viewer.iceExpiresAt = 0
 	viewer.iceRenewAt = 0
-	viewer.selectRouteLocked(false, "")
+	viewer.selectRouteLocked(now, false, "", "")
 	negotiationID := viewer.negotiationID
 	agent := viewer.agent
 	iceServers := cloneICEServers(h.iceServers)

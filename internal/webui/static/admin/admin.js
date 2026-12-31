@@ -613,20 +613,22 @@ async function checkSTUN(address,label){
   }catch{done(l("浏览器无法检测","Browser check unavailable"))}
 }
 const pair=(term,value)=>node("div","pair",node("span","muted",term),node("div","",value));
-const directRate=summary=>{
-  const total=summary.direct+summary.relay;
-  return total ? Math.round(100*summary.direct/total)+"%" : "—";
-};
+const percent=(part,total)=>total ? Math.round(100*part/total)+"%" : "—";
+const routeReasons=[
+  ["connect_failed","没有打通","No direct path found"],["path_lost","直连中断","Direct path lost"],
+  ["stalled","直连画面停住","Direct picture stalled"],["slow_direct","直连太慢","Direct path too slow"],
+  ["network_changed","网络变化","Network changed"],["relay_only","改为只用中转","Switched to relay only"]
+];
 function counters(stats){
   return node("div","stats",...[
     [t("statOnline"),stats.online+" / "+stats.total,"devices"],[l("活动会话","Active sessions"),stats.active,"sessions"],
-    [l("今日连接 · UTC","Today · UTC"),stats.today,"logs"],[l("直连比例 · 7 天","Direct · 7 days"),stats.direct,"network"]
+    [l("今日连接 · UTC","Today · UTC"),stats.today,"logs"],[l("直连成功率 · 7 天","Direct success · 7 days"),stats.direct,"network"]
   ].map(([name,value,path])=>link(node("div","",name,node("strong","",value)),originLink(path))));
 }
 async function dashboard(){
   const [info,directory,active,pending,limits]=await Promise.all(["admin/system","admin/devices","admin/sessions","team/invitations","admin/relay-limits"].map(path=>api(path)));
   const list=directory.devices.filter(d=>d.status!=="revoked");
-  const stats={total:list.length,online:list.filter(d=>d.online).length,active:active.sessions.length,today:info.summary.today,direct:directRate(info.summary)};
+  const stats={total:list.length,online:list.filter(d=>d.online).length,active:active.sessions.length,today:info.summary.today,direct:percent(info.summary.direct,info.summary.sessions)};
   try{sessionStorage.setItem("openfield.admin.counters",JSON.stringify(stats))}catch{}
   const issues=[];
   if(!info.mail || info.logOnly)issues.push([t(info.logOnly?"sourceLog":"sourceNone")+" · SMTP","security"]);
@@ -921,7 +923,11 @@ async function network(){
   const slow=input({type:"checkbox",checked:limits.slowDirectSwitch});
   const toggle=(control,text)=>node("label","inline",control,text);
   view.append(card(l("直连 · P2P","Direct · P2P"),
-    pair(l("STUN 地址","STUN endpoint"),info.stun||t("off")),pair(l("7 天直连比例","Direct · 7 days"),directRate(info.summary))),
+    pair(l("STUN 地址","STUN endpoint"),info.stun||t("off")),
+    pair(l("直连成功率 · 7 天","Direct success · 7 days"),percent(info.summary.direct,info.summary.sessions)),
+    pair(l("直连时长占比 · 7 天","Time on direct · 7 days"),percent(info.summary.directSeconds,info.summary.seconds)),
+    ...routeReasons.filter(([code])=>info.summary.reasons[code]).map(([code,zh,en])=>pair(l("改走中转：","Relayed: ")+l(zh,en),info.summary.reasons[code]+l(" 次"," sessions"))),
+    muted(l("统计 ","Based on ")+info.summary.sessions+l(" 次会话：不含 15 秒内结束的和选择只用中转的。只要直连过就算成功。"," sessions. Sessions under 15 seconds and those set to relay only are left out. A session counts as a success if it was direct at any time."))),
     diagnostics(info),card(l("加密中转","Encrypted relay"),form(async()=>{
       await api("admin/relay-limits",{disableRelay:!relay.checked,slowDirectSwitch:slow.checked,
         totalBitsPerSecond:Math.round(total.value*1e6),screenBitsPerSecond:Math.round(screen.value*1e6),

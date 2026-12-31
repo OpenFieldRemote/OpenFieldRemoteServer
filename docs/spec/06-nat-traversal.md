@@ -133,6 +133,19 @@ A connection whose selected pair contains a `relay` candidate counts as `relay`,
 
 The controller reports the active route with `{"type":"transport","transport":"webrtc"|"relay","route":"direct"|"turn"}`. The server accepts `webrtc` only after an offer and an answer. While `webrtc` is active it does not forward screen frames from the host.
 
+A report of `relay` may carry a `reason` for the server's statistics. The server ignores unknown values, and the reason never changes how a session is handled. It contains no addresses.
+
+| `reason` | Meaning |
+| --- | --- |
+| `connect_failed` | No peer route could be established. |
+| `path_lost` | The peer route in use was lost. |
+| `stalled` | The peer route stayed connected but stopped delivering the picture. |
+| `slow_direct` | The direct route worked but was clearly worse than the relay. |
+| `network_changed` | The network of the controller changed. |
+| `relay_only` | The user or a policy selected the relay. |
+
+A controller leaves out the reason when it only renews credentials. It should send `route` as soon as it knows the selected pair: a session counts as direct only after an explicit `"route":"direct"`.
+
 ### Policies
 
 The policies are `auto`, `relay_only` and `p2p_only`. A host policy other than `auto` applies to the session. When the host uses `auto`, the controller may choose a narrower policy. If both sides choose different narrow policies, the native controller refuses the session.

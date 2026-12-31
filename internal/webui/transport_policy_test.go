@@ -50,7 +50,7 @@ acceptTransportPolicy({type:"transport_policy",sessionId:"session-one",policy:"a
 assert.equal(context.transportPolicy,"auto");assert.equal(context.transportPolicyCanStart,true);assert.equal(calls.start,1);assert.equal(calls.close,0);
 acceptTransportPolicy({type:"transport_policy",sessionId:"session-one",policy:"auto"},context);assert.equal(calls.start,1);
 acceptTransportPolicy({type:"transport_policy",sessionId:"session-one",policy:"relay_only"},context);
-assert.equal(context.transportPolicyCanStart,false);assert.equal(calls.close,1);assert.equal(calls.start,1);assert.equal(state.transportMode,"relay");assert.match(state.diagnostics.fallbackReason,/Host 强制/);assert.deepEqual(sent.at(-1),{type:"transport",transport:"relay"});
+assert.equal(context.transportPolicyCanStart,false);assert.equal(calls.close,1);assert.equal(calls.start,1);assert.equal(state.transportMode,"relay");assert.match(state.diagnostics.fallbackReason,/Host 强制/);assert.deepEqual(sent.at(-1),{type:"transport",transport:"relay",reason:"relay_only"});
 acceptTransportPolicy({type:"transport_policy",sessionId:"session-one",policy:"auto"},context);
 assert.equal(context.transportPolicyCanStart,false);assert.equal(calls.start,1);assert.match(state.diagnostics.fallbackReason,/重新连接/);assert.match(elements.panelTransport.textContent,/重新连接/);
 const fresh={ready:true,transportPolicy:"unknown",transportPolicyReceived:false,transportPolicyCanStart:false};state.secure=fresh;acceptTransportPolicy({type:"transport_policy",sessionId:"session-one",policy:"relay_only"},fresh);assert.equal(fresh.transportPolicyCanStart,false);assert.equal(calls.start,1);

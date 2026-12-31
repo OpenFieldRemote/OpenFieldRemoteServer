@@ -94,13 +94,52 @@ func (s *Store) ConsoleEvents(ctx context.Context, since time.Time, before int64
 	}
 	return items, 0, rows.Err()
 }
-func (s *Store) ConsoleSummary(ctx context.Context) (map[string]int, error) {
-	var today, direct, relay int
+
+// ConsoleSummary counts connections. The route figures cover the last 7 days
+// and only sessions that recorded their routes, lasted long enough for a
+// direct route to be found, and did not choose the relay.
+type ConsoleSummary struct {
+	Today         int            `json:"today"`
+	Sessions      int            `json:"sessions"`
+	Direct        int            `json:"direct"`
+	Seconds       int64          `json:"seconds"`
+	DirectSeconds int64          `json:"directSeconds"`
+	Reasons       map[string]int `json:"reasons"`
+}
+
+const consoleRouteSeconds = 15
+
+func (s *Store) ConsoleSummary(ctx context.Context) (ConsoleSummary, error) {
+	summary := ConsoleSummary{Reasons: map[string]int{}}
 	now := s.now().UTC()
-	err := s.db.QueryRowContext(ctx, `SELECT
- COUNT(*) FILTER(WHERE action='session.start' AND occurred_at>=?),
- COUNT(*) FILTER(WHERE action='session.end' AND COALESCE(json_extract(metadata_json,'$.route'),json_extract(metadata_json,'$.transport')) IN ('direct','webrtc')),
- COUNT(*) FILTER(WHERE action='session.end' AND COALESCE(json_extract(metadata_json,'$.route'),json_extract(metadata_json,'$.transport')) IN ('relay','turn'))
- FROM audit_events WHERE occurred_at>=? AND outcome='success' AND action IN ('session.start','session.end')`, now.Truncate(24*time.Hour).Unix(), now.AddDate(0, 0, -7).Unix()).Scan(&today, &direct, &relay)
-	return map[string]int{"today": today, "direct": direct, "relay": relay}, err
+	if err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM audit_events WHERE occurred_at>=? AND outcome='success' AND action='session.start'`,
+		now.Truncate(24*time.Hour).Unix()).Scan(&summary.Today); err != nil {
+		return summary, err
+	}
+	rows, err := s.db.QueryContext(ctx, `SELECT reason, COUNT(*), SUM(ever), SUM(seconds), SUM(direct) FROM (
+ SELECT COALESCE(json_extract(metadata_json,'$.routeReason'),'') AS reason, json_extract(metadata_json,'$.everDirect') AS ever,
+  json_extract(metadata_json,'$.duration') AS seconds, COALESCE(json_extract(metadata_json,'$.directSeconds'),0) AS direct
+ FROM audit_events WHERE occurred_at>=? AND outcome='success' AND action='session.end')
+ WHERE ever IS NOT NULL AND seconds>=? AND (ever OR reason<>?) GROUP BY reason`,
+		now.AddDate(0, 0, -7).Unix(), consoleRouteSeconds, protocol.RouteReasonRelayOnly)
+	if err != nil {
+		return summary, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var reason string
+		var sessions, direct int
+		var seconds, directSeconds int64
+		if err := rows.Scan(&reason, &sessions, &direct, &seconds, &directSeconds); err != nil {
+			return summary, err
+		}
+		summary.Sessions += sessions
+		summary.Direct += direct
+		summary.Seconds += seconds
+		summary.DirectSeconds += directSeconds
+		if reason != "" {
+			summary.Reasons[reason] = sessions
+		}
+	}
+	return summary, rows.Err()
 }

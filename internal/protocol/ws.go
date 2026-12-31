@@ -234,6 +234,7 @@ type ICECandidate struct {
 // envelopes are sent as binary WebSocket messages rather than embedded in JSON.
 type Message struct {
 	Route                   string   `json:"route,omitempty"`
+	Reason                  string   `json:"reason,omitempty"`
 	Type                    string   `json:"type"`
 	DeviceID                string   `json:"deviceId,omitempty"`
 	Name                    string   `json:"name,omitempty"`

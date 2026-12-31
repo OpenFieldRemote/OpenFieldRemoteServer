@@ -13,7 +13,7 @@ Choose one of the two ways. Both use the same settings.
 As root, download the release for your machine and check it:
 
 ```sh
-version=0.7.29   # the newest one is on the releases page
+version=0.7.30   # the newest one is on the releases page
 arch=amd64   # or arm64
 curl -fLO https://github.com/OpenFieldRemote/OpenFieldRemoteServer/releases/download/v$version/OpenFieldRemote-server-$version-linux-$arch.tar.gz
 curl -fLO https://github.com/OpenFieldRemote/OpenFieldRemoteServer/releases/download/v$version/SHA256SUMS

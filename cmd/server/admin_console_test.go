@@ -20,6 +20,7 @@ import (
 
 	"github.com/OpenFieldRemote/OpenFieldRemoteServer/internal/identity"
 	"github.com/OpenFieldRemote/OpenFieldRemoteServer/internal/mailer"
+	"github.com/OpenFieldRemote/OpenFieldRemoteServer/internal/protocol"
 	"github.com/OpenFieldRemote/OpenFieldRemoteServer/internal/relay"
 	"github.com/OpenFieldRemote/OpenFieldRemoteServer/internal/store"
 	"github.com/OpenFieldRemote/OpenFieldRemoteServer/internal/webui"
@@ -310,8 +311,24 @@ func TestAdminEventSelection(t *testing.T) {
 		t.Fatal("selection or disclosure")
 	}
 	totals, err := env.database.ConsoleSummary(ctx)
-	if err != nil || totals["today"] != 1 || totals["direct"] != 1 || totals["relay"] != 0 {
-		t.Fatal("summary")
+	// Sessions from before routes were recorded do not count.
+	if err != nil || totals.Today != 1 || totals.Sessions != 0 {
+		t.Fatalf("summary %+v %v", totals, err)
+	}
+	recorder := &storeAgentAuthorizer{database: env.database, logger: slog.Default()}
+	for _, metrics := range []protocol.SessionMetrics{
+		{Route: "relay", Duration: 100, EverDirect: true, DirectSeconds: 60, RouteReason: "slow_direct"},
+		{Route: "direct", Duration: 50, EverDirect: true, DirectSeconds: 48},
+		{Route: "turn", Duration: 30, TURNSeconds: 25, RouteReason: "connect_failed"},
+		{Route: "relay", Duration: 900, RouteReason: "relay_only"},
+		{Route: "relay", Duration: 14, RouteReason: "connect_failed"},
+	} {
+		recorder.RecordRelayEvent(ctx, relay.RelayEvent{Action: "session.end", DeviceID: "local", SessionID: "s", ViewerID: "v", Outcome: "success", SessionMetrics: metrics})
+	}
+	totals, err = env.database.ConsoleSummary(ctx)
+	if err != nil || totals.Sessions != 3 || totals.Direct != 2 || totals.Seconds != 180 || totals.DirectSeconds != 108 ||
+		len(totals.Reasons) != 2 || totals.Reasons["slow_direct"] != 1 || totals.Reasons["connect_failed"] != 1 {
+		t.Fatalf("route summary %+v %v", totals, err)
 	}
 }
 func TestAdminVersionBackup(t *testing.T) {

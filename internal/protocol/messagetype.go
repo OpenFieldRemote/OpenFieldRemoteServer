@@ -64,6 +64,7 @@ const (
 	MessageTypeControlRequest          = "control_request"
 	MessageTypeControlGrant            = "control_grant"
 	MessageTypeControlResult           = "control_result"
+	MessageTypeControlUnavailable      = "control_unavailable"
 	MessageTypeDeviceTrustUpdate       = "device_trust_update"
 	MessageTypeDisconnectAll           = "disconnect_all"
 	MessageTypeDisconnectSession       = "disconnect_session"

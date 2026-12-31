@@ -111,7 +111,7 @@ func TestScreenDeliveryLeaseLoadsBeforeApp(t *testing.T) {
 		`api.checkIntervalMilliseconds !== 3000 || api.leaseMilliseconds !== 12000 || api.recoveryMilliseconds !== 8000`,
 		`if (!startViewerScreenDeliveryLease(context)) return;`,
 		`invalidateScreenDisplayLease(context, "认证画面交付租约已进入恢复窗口")`,
-		`fallbackToRelay("认证画面交付超时")`,
+		`fallbackToRelay("认证画面交付超时"`,
 		`if (!acceptViewerScreenDeliveryFrame(context, frame)) return false;`,
 		`Object.keys(payload).sort().join(",") !== "captureId,displayEpoch,sessionId,type"`,
 		`payload?.type === "screen_delivery_idle"`,

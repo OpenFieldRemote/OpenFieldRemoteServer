@@ -363,6 +363,7 @@ These types appear only as the decrypted JSON inside an envelope or on the match
 | `input` | V→A | In `secure_control`, without `sessionId`. `input`: `{kind,x?,y?,button?,deltaX?,deltaY?,code?,key?,down?,text?,codes?,requestId?}`, see [05](05-input-and-data.md). |
 | `input_focus_request` | V→A | `requestId` (16 bytes). Asks to be the only one with input. Answered by `input_focus_request_status` with `requestId` and `status`. Browser client only. |
 | `input_focus_request_cancel` | V→A | `requestId`. Browser client only. |
+| `control_unavailable` | A→V | `reason`: `permission` (the host system does not let the host app send input) or `setting` (the owner does not allow control). Sent to a session without `control`, before the answer to `transport_policy_request` or `web_transport_request`. For display only. Older hosts do not send it. |
 | `power_request` | V→A | `requestId` (16 bytes), `action` (`restart` or `shutdown`). Needs `power`. |
 | `power_result` | A→V | `requestId`, `status` (`pending_local`, `scheduled`, `requesting`, `requested`, `denied`, `canceled`, `busy` or `failed`), `expiresAt`. |
 | `wake_request` | V→A | `targetId`, `requestId`. Needs `wake`. Answered by `wake_result` with `requestId` and `status`. **Retained**, browser client only. |

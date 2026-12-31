@@ -11331,7 +11331,7 @@
 				if (message.errorCode === "host_p2p_required") {
 					handleTerminalConnectionFailure("host_p2p_required", "transport_closed");
 				} else if (message.errorCode === "host_transport_policy") {
-					fallbackToRelay("Host 拒绝 P2P 协商，安全保持端到端加密 Relay");
+					fallbackToRelay("Host 拒绝 P2P 协商，安全保持端到端加密 Relay", "relay_only");
 					showSessionOperationFailure("network", "host_transport_policy");
 				} else if (message.errorCode === "webrtc_redial_denied") {
 					fallbackToRelay();
@@ -12785,7 +12785,7 @@
 		elements.loadingTitle.textContent = "画面交付中断，正在恢复";
 		elements.loadingDetail.textContent = "旧画面已隐藏；正在通过 Relay 请求新的认证关键帧";
 		renderScreenSnapshot();
-		fallbackToRelay("认证画面交付超时");
+		fallbackToRelay("认证画面交付超时", state.transportMode === "webrtc" ? "stalled" : undefined);
 		return true;
 	}
 
@@ -13706,7 +13706,7 @@
 			state.transportMode = "relay";
 			state.diagnostics.path = gateway;
 			state.diagnostics.fallbackReason = "Host 强制仅使用端到端加密 Relay";
-			if (state.socket?.readyState === WebSocket.OPEN) state.socket.send(JSON.stringify({ type: "transport", transport: "relay" }));
+			if (state.socket?.readyState === WebSocket.OPEN) state.socket.send(JSON.stringify({ type: "transport", transport: "relay", reason: "relay_only" }));
 			setRelayStatus();
 			elements.sessionStatus.textContent = `设备身份已验证 · Host 强制${gateway}转发`;
 			elements.panelTransport.textContent = `${gateway} · Host 强制 · 应用层 E2EE`;
@@ -17833,7 +17833,7 @@
 		state.diagnostics.fallbackReason = credentialRenewal
 			? "正在原地续期 TURN 凭据，数据暂走 Relay"
 			: `${reason || "WebRTC 连接中断"}，正在原地重启 ICE ${state.rtcRestartCount + 1}/2`;
-		state.socket.send(JSON.stringify({ type: "transport", transport: "relay" }));
+		state.socket.send(JSON.stringify({ type: "transport", transport: "relay", reason: credentialRenewal ? undefined : "path_lost" }));
 		setRelayStatus();
 		requestScreenKeyFrame(state.secure, credentialRenewal ? "turn-renewal-fallback" : "ice-restart-fallback");
 		if (!credentialRenewal) state.rtcRestartCount += 1;
@@ -17920,10 +17920,11 @@
 			fallbackToRelay(reason || "WebRTC 自动重拨不可用");
 			return;
 		}
+		const lost = state.transportMode === "webrtc";
 		closeRTC();
 		state.transportMode = "relay";
 		state.diagnostics.fallbackReason = `${reason || "WebRTC 连接中断"}，正在自动重拨 ${state.rtcRetryCount + 1}/3`;
-		state.socket.send(JSON.stringify({ type: "transport", transport: "relay" }));
+		state.socket.send(JSON.stringify({ type: "transport", transport: "relay", reason: lost ? "path_lost" : "connect_failed" }));
 		setRelayStatus();
 		requestScreenKeyFrame(state.secure, "relay-fallback");
 		state.rtcRetryCount += 1;
@@ -18008,7 +18009,7 @@
 		if (activeConnectionTransportPreference() === "relay") {
 			state.transportMode = "relay";
 			state.diagnostics.fallbackReason = state.config?.localDirect ? "用户固定使用本机网关路径" : "用户固定使用 Relay 路径";
-			if (state.socket?.readyState === WebSocket.OPEN) state.socket.send(JSON.stringify({ type: "transport", transport: "relay" }));
+			if (state.socket?.readyState === WebSocket.OPEN) state.socket.send(JSON.stringify({ type: "transport", transport: "relay", reason: "relay_only" }));
 			setRelayStatus();
 			toast(state.config?.localDirect ? "已按连接设置固定使用 Agent 本机网关转发" : "已按连接设置固定使用 Relay 转发");
 			return;
@@ -18392,7 +18393,8 @@
 		return state.rtcFrameWindow;
 	}
 
-	function fallbackToRelay(reason) {
+	// The code is one of the fixed route reasons the server counts.
+	function fallbackToRelay(reason, code = state.transportMode === "webrtc" ? "path_lost" : "connect_failed") {
 		if (strictDirectTransport()) {
 			closeRTC();
 			state.diagnostics.path = "P2P 未建立";
@@ -18412,7 +18414,7 @@
 		state.sessionICEServers = [];
 		state.sessionICEExpiresAt = 0;
 		state.sessionICERenewAt = 0;
-		if (state.socket?.readyState === WebSocket.OPEN) state.socket.send(JSON.stringify({ type: "transport", transport: "relay" }));
+		if (state.socket?.readyState === WebSocket.OPEN) state.socket.send(JSON.stringify({ type: "transport", transport: "relay", reason: code }));
 		setRelayStatus();
 		requestScreenKeyFrame(state.secure, "relay-fallback");
 		if (reason) toast(`${reason}，继续使用${state.config?.localDirect ? " Agent 本机网关" : " Relay"}转发`, true);
