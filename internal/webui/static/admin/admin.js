@@ -997,7 +997,7 @@ async function maintenance(){
     card(l("从备份恢复","Restore from backup"),
       node("details","",node("summary","",l("查看步骤","Show steps")),
         muted(l("先停服并保留当前数据目录。将口令放入仅本机所有者可读的文件，替换下方路径后执行，再重新启动。","Stop the service and keep a copy of the data directory. Use a private password file. Substitute the paths below, run, then restart.")),
-        node("code","","openfield-server --restore openfield.ofb /path/to/openfield.db < /path/to/password-file"))),
+        node("code","","openfieldremote-server --restore openfield.ofb /path/to/openfield.db < /path/to/password-file"))),
     card(l("升级","Upgrade"),pair(l("当前版本","Installed"),info.version),info.availableVersion?pair(l("可用版本","Available"),info.availableVersion):null,
       info.releaseNotes?muted(info.releaseNotes):null,
       pair(l("升级时自动备份","Automatic upgrade backup"),badge(info.autoBackup?t("on"):t("off"),info.autoBackup?"ok":"")),

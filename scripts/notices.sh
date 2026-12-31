@@ -1,7 +1,7 @@
 #!/bin/sh
 # Print the licenses of everything compiled into the Linux server.
 set -eu
-echo "openfield-server contains the following software."
+echo "openfieldremote-server contains the following software."
 printf '\n==== Go standard library ====\n\n'
 root=$(go env GOROOT)
 if [ -f "$root/LICENSE" ]; then cat "$root/LICENSE"; else cat "$root/../LICENSE"; fi

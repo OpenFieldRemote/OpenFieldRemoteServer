@@ -24,7 +24,7 @@ You still have to trust the server: whoever controls the machine can change the 
 Go 1.21 or later.
 
 ```sh
-make build        # bin/openfield-server for this computer
+make build        # bin/openfieldremote-server for this computer
 make server-linux # static Linux binaries for amd64 and arm64
 make dist         # release archives
 make test vet

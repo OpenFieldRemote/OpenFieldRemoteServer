@@ -10,7 +10,7 @@
 
 | 术语 | 含义 |
 | --- | --- |
-| 服务器、中转（Server、Relay） | 一个 `openfield-server` 进程，包含 HTTP、WebSocket、账号、设备、信令和中转，STUN 与 TURN 可选。 |
+| 服务器、中转（Server、Relay） | 一个 `openfieldremote-server` 进程，包含 HTTP、WebSocket、账号、设备、信令和中转，STUN 与 TURN 可选。 |
 | 被控端（Host、Agent） | 被控制的电脑，有长期的 Ed25519 设备身份。 |
 | 控制端（Controller、Viewer） | 发起会话的设备，有长期的 Ed25519 身份。 |
 | 会话（Session） | 一个会话 ID，加上被控端签名的授权、一组能力和有效期。 |

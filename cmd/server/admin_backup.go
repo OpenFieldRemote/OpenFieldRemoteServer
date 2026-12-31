@@ -23,7 +23,7 @@ func runRestoreCommand(args []string) bool {
 		return false
 	}
 	if len(args) != 3 {
-		fmt.Fprintln(os.Stderr, "usage: openfield-server --restore FILE.ofb TARGET.db < PASSWORD_FILE")
+		fmt.Fprintln(os.Stderr, "usage: openfieldremote-server --restore FILE.ofb TARGET.db < PASSWORD_FILE")
 		os.Exit(2)
 	}
 	previous, err := restoreOffline(args[1], args[2], os.Stdin)

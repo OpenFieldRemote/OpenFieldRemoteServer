@@ -24,7 +24,7 @@
 需要 Go 1.21 或更高版本。
 
 ```sh
-make build        # 本机可用的 bin/openfield-server
+make build        # 本机可用的 bin/openfieldremote-server
 make server-linux # Linux amd64 和 arm64 静态程序
 make dist         # 生成安装包
 make test vet

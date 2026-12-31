@@ -15,11 +15,11 @@ As root, download the release for your machine and check it:
 ```sh
 version=0.7.29   # the newest one is on the releases page
 arch=amd64   # or arm64
-curl -fLO https://github.com/OpenFieldRemote/OpenFieldRemoteServer/releases/download/v$version/openfield-server-$version-linux-$arch.tar.gz
+curl -fLO https://github.com/OpenFieldRemote/OpenFieldRemoteServer/releases/download/v$version/OpenFieldRemote-server-$version-linux-$arch.tar.gz
 curl -fLO https://github.com/OpenFieldRemote/OpenFieldRemoteServer/releases/download/v$version/SHA256SUMS
 sha256sum --ignore-missing -c SHA256SUMS
-tar xzf openfield-server-$version-linux-$arch.tar.gz
-cd openfield-server-$version-linux-$arch
+tar xzf OpenFieldRemote-server-$version-linux-$arch.tar.gz
+cd OpenFieldRemote-server-$version-linux-$arch
 ```
 
 To build it yourself instead, run `make dist` and take the archive from `dist/`. Then install it:
@@ -29,9 +29,9 @@ To build it yourself instead, run `make dist` and take the archive from `dist/`.
 useradd --system --home-dir /var/lib/openfieldremote --shell /usr/sbin/nologin openfieldremote
 install -d -o openfieldremote -g openfieldremote -m 0700 /var/lib/openfieldremote
 install -d /opt/openfieldremote /etc/openfieldremote
-install -m 0755 openfield-server /opt/openfieldremote/
+install -m 0755 openfieldremote-server /opt/openfieldremote/
 install -g openfieldremote -m 0640 env.example /etc/openfieldremote/env
-install -m 0644 openfield-server.service /etc/systemd/system/
+install -m 0644 openfieldremote-server.service /etc/systemd/system/
 ```
 
 Edit `/etc/openfieldremote/env`, replace the example name and address, and start the server:
@@ -39,8 +39,8 @@ Edit `/etc/openfieldremote/env`, replace the example name and address, and start
 <!-- test: systemd-start -->
 ```sh
 systemctl daemon-reload
-systemctl enable --now openfield-server
-journalctl -u openfield-server | grep setupCode
+systemctl enable --now openfieldremote-server
+journalctl -u openfieldremote-server | grep setupCode
 ```
 
 ### With Docker
@@ -136,11 +136,11 @@ With systemd:
 
 <!-- test: systemd-restore -->
 ```sh
-systemctl stop openfield-server
+systemctl stop openfieldremote-server
 install -o openfieldremote -m 0600 openfield.ofb /var/lib/openfieldremote/restore.ofb
-runuser -u openfieldremote -- /opt/openfieldremote/openfield-server --restore /var/lib/openfieldremote/restore.ofb /var/lib/openfieldremote/openfield.db < password-file
+runuser -u openfieldremote -- /opt/openfieldremote/openfieldremote-server --restore /var/lib/openfieldremote/restore.ofb /var/lib/openfieldremote/openfield.db < password-file
 rm /var/lib/openfieldremote/restore.ofb
-systemctl start openfield-server
+systemctl start openfieldremote-server
 ```
 
 With Docker:
@@ -163,8 +163,8 @@ With systemd, download and unpack the new release as above, then:
 
 <!-- test: systemd-update -->
 ```sh
-install -m 0755 openfield-server /opt/openfieldremote/
-systemctl restart openfield-server
+install -m 0755 openfieldremote-server /opt/openfieldremote/
+systemctl restart openfieldremote-server
 ```
 
 With Docker:
@@ -175,4 +175,15 @@ docker compose pull
 docker compose up -d
 ```
 
-`openfield-server --version` prints the version.
+The first packages of 0.7.29 called the program and its service `openfield-server`. If yours has that name, do this once instead of the systemd update above. Settings and data stay where they are:
+
+```sh
+systemctl disable --now openfield-server
+rm /etc/systemd/system/openfield-server.service /opt/openfieldremote/openfield-server
+install -m 0755 openfieldremote-server /opt/openfieldremote/
+install -m 0644 openfieldremote-server.service /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now openfieldremote-server
+```
+
+`openfieldremote-server --version` prints the version.

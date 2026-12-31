@@ -85,7 +85,7 @@ def wait(what, check, seconds=30):
 
 
 def logs():
-    command = ["journalctl", "-u", "openfield-server", "-o", "cat"] if WAY == "systemd" else ["docker", "compose", "logs", "--no-log-prefix"]
+    command = ["journalctl", "-u", "openfieldremote-server", "-o", "cat"] if WAY == "systemd" else ["docker", "compose", "logs", "--no-log-prefix"]
     return subprocess.run(command, cwd=work, stdout=subprocess.PIPE, text=True).stdout
 
 
@@ -136,7 +136,7 @@ def main():
 
     if WAY == "systemd":
         arch = {"x86_64": "amd64", "aarch64": "arm64"}[os.uname().machine]
-        package = next((ROOT / "dist").glob(f"openfield-server-*-linux-{arch}.tar.gz"))
+        package = next((ROOT / "dist").glob(f"OpenFieldRemote-server-*-linux-{arch}.tar.gz"))
         with tarfile.open(package) as archive:
             archive.extractall(work)
         guide("install", work / package.name[:-len(".tar.gz")])
@@ -171,15 +171,15 @@ def main():
     (work / "openfield.ofb").write_bytes(backup)
     (work / "password-file").write_text(PASSWORD + "\n")
 
-    guide(f"{WAY}-update", next(work.glob("openfield-server-*-linux-*"), work))
+    guide(f"{WAY}-update", next(work.glob("OpenFieldRemote-server-*-linux-*"), work))
     wait("restart", lambda: request("/healthz"))
     assert not setup_required(), "data lost in the update"
     print("data kept after the update")
 
     # Lose the database, then bring it back.
     if WAY == "systemd":
-        run("systemctl stop openfield-server && rm /var/lib/openfieldremote/openfield.db*")
-        run("systemctl start openfield-server")
+        run("systemctl stop openfieldremote-server && rm /var/lib/openfieldremote/openfield.db*")
+        run("systemctl start openfieldremote-server")
     else:
         run("docker compose down --volumes && docker compose up -d")
     wait("empty server", lambda: setup_required())

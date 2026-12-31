@@ -15,11 +15,11 @@
 ```sh
 version=0.7.29   # 最新版本见 Releases 页面
 arch=amd64   # 或 arm64
-curl -fLO https://github.com/OpenFieldRemote/OpenFieldRemoteServer/releases/download/v$version/openfield-server-$version-linux-$arch.tar.gz
+curl -fLO https://github.com/OpenFieldRemote/OpenFieldRemoteServer/releases/download/v$version/OpenFieldRemote-server-$version-linux-$arch.tar.gz
 curl -fLO https://github.com/OpenFieldRemote/OpenFieldRemoteServer/releases/download/v$version/SHA256SUMS
 sha256sum --ignore-missing -c SHA256SUMS
-tar xzf openfield-server-$version-linux-$arch.tar.gz
-cd openfield-server-$version-linux-$arch
+tar xzf OpenFieldRemote-server-$version-linux-$arch.tar.gz
+cd OpenFieldRemote-server-$version-linux-$arch
 ```
 
 也可以自己编译：运行 `make dist`，安装包在 `dist/` 里。然后安装：
@@ -28,17 +28,17 @@ cd openfield-server-$version-linux-$arch
 useradd --system --home-dir /var/lib/openfieldremote --shell /usr/sbin/nologin openfieldremote
 install -d -o openfieldremote -g openfieldremote -m 0700 /var/lib/openfieldremote
 install -d /opt/openfieldremote /etc/openfieldremote
-install -m 0755 openfield-server /opt/openfieldremote/
+install -m 0755 openfieldremote-server /opt/openfieldremote/
 install -g openfieldremote -m 0640 env.example /etc/openfieldremote/env
-install -m 0644 openfield-server.service /etc/systemd/system/
+install -m 0644 openfieldremote-server.service /etc/systemd/system/
 ```
 
 编辑 `/etc/openfieldremote/env`，把示例域名和地址换成自己的，然后启动：
 
 ```sh
 systemctl daemon-reload
-systemctl enable --now openfield-server
-journalctl -u openfield-server | grep setupCode
+systemctl enable --now openfieldremote-server
+journalctl -u openfieldremote-server | grep setupCode
 ```
 
 ### 用 Docker
@@ -132,11 +132,11 @@ OPENFIELD_TURN_PUBLIC_IP=203.0.113.7
 用 systemd：
 
 ```sh
-systemctl stop openfield-server
+systemctl stop openfieldremote-server
 install -o openfieldremote -m 0600 openfield.ofb /var/lib/openfieldremote/restore.ofb
-runuser -u openfieldremote -- /opt/openfieldremote/openfield-server --restore /var/lib/openfieldremote/restore.ofb /var/lib/openfieldremote/openfield.db < password-file
+runuser -u openfieldremote -- /opt/openfieldremote/openfieldremote-server --restore /var/lib/openfieldremote/restore.ofb /var/lib/openfieldremote/openfield.db < password-file
 rm /var/lib/openfieldremote/restore.ofb
-systemctl start openfield-server
+systemctl start openfieldremote-server
 ```
 
 用 Docker：
@@ -157,8 +157,8 @@ docker compose start
 用 systemd：按上面的方法下载并解压新版本，然后运行：
 
 ```sh
-install -m 0755 openfield-server /opt/openfieldremote/
-systemctl restart openfield-server
+install -m 0755 openfieldremote-server /opt/openfieldremote/
+systemctl restart openfieldremote-server
 ```
 
 用 Docker：
@@ -168,4 +168,15 @@ docker compose pull
 docker compose up -d
 ```
 
-`openfield-server --version` 会显示版本号。
+0.7.29 最早的安装包里，程序和服务叫 `openfield-server`。如果装的是那个名字，用下面的命令代替上面的 systemd 更新，只需做一次，设置和数据不受影响：
+
+```sh
+systemctl disable --now openfield-server
+rm /etc/systemd/system/openfield-server.service /opt/openfieldremote/openfield-server
+install -m 0755 openfieldremote-server /opt/openfieldremote/
+install -m 0644 openfieldremote-server.service /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now openfieldremote-server
+```
+
+`openfieldremote-server --version` 会显示版本号。

@@ -11,8 +11,8 @@ func TestInfoCommand(t *testing.T) {
 		code   int
 		stdout string
 	}{
-		{[]string{"--version"}, 0, "openfield-server " + version + "\n"},
-		{[]string{"-version"}, 0, "openfield-server " + version + "\n"},
+		{[]string{"--version"}, 0, "openfieldremote-server " + version + "\n"},
+		{[]string{"-version"}, 0, "openfieldremote-server " + version + "\n"},
 		{[]string{"--help"}, 2, ""},
 		{[]string{"--version", "extra"}, 2, ""},
 	} {

@@ -5,7 +5,7 @@ Wants=network-online.target
 
 [Service]
 EnvironmentFile=/etc/openfieldremote/env
-ExecStart=/opt/openfieldremote/openfield-server
+ExecStart=/opt/openfieldremote/openfieldremote-server
 User=openfieldremote
 Group=openfieldremote
 Restart=on-failure

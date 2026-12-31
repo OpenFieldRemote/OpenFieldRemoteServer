@@ -12,10 +12,10 @@ func runInfoCommand(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 1 {
 		switch args[0] {
 		case "--version", "-version", "version":
-			fmt.Fprintln(stdout, "openfield-server", version)
+			fmt.Fprintln(stdout, "openfieldremote-server", version)
 			return 0
 		}
 	}
-	fmt.Fprintln(stderr, "usage: openfield-server\n       openfield-server --version\n       openfield-server --restore FILE.ofb TARGET.db < PASSWORD_FILE\nSettings are read from OPENFIELD_* environment variables.")
+	fmt.Fprintln(stderr, "usage: openfieldremote-server\n       openfieldremote-server --version\n       openfieldremote-server --restore FILE.ofb TARGET.db < PASSWORD_FILE\nSettings are read from OPENFIELD_* environment variables.")
 	return 2
 }

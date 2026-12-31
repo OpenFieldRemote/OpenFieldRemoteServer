@@ -8,7 +8,7 @@ This is the protocol reference for writing a controller, host or server that wor
 
 | Term | Meaning |
 | --- | --- |
-| Server, relay | One `openfield-server` process with HTTP, WebSocket, accounts, devices, signaling, relay and optional STUN and TURN. |
+| Server, relay | One `openfieldremote-server` process with HTTP, WebSocket, accounts, devices, signaling, relay and optional STUN and TURN. |
 | Host, Agent | The computer being controlled. It has a permanent Ed25519 device identity. |
 | Controller, Viewer | The device that starts a session. It has a permanent Ed25519 identity. |
 | Session | One session ID with a grant signed by the host, a set of capabilities and an expiry. |
