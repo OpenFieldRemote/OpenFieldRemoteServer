@@ -2,7 +2,7 @@
 
 # OpenFieldRemote Server
 
-[Website](https://openfieldremote.com) · [Get the apps](https://github.com/OpenFieldRemote/releases/releases/latest) · [Install the server](docs/DEPLOY.md) · [Protocol](docs/spec/README.md) · [简体中文](README.zh-CN.md)
+[Website](https://openfieldremote.com) · [Get the apps](https://github.com/OpenFieldRemote/releases/releases/latest) · [Install the server](docs/DEPLOY.md) · [Protocol](docs/spec/README.md) · [Build a client](#build-your-own-client) · [简体中文](README.zh-CN.md)
 
 The open-source server for [OpenFieldRemote](https://openfieldremote.com), a remote desktop. Run it on your own Linux machine and use it with the official apps: enter your server's address on the sign-in page.
 
@@ -44,7 +44,24 @@ Download a [release](https://github.com/OpenFieldRemote/OpenFieldRemoteServer/re
 
 ## Protocol
 
-[docs/spec](docs/spec/README.md) describes how controllers, hosts and the server work together: sign-in, signaling, encryption, picture and input, direct connections and relaying. You can write your own client with it.
+[docs/spec](docs/spec/README.md) describes how controllers, hosts and the server work together: sign-in, signaling, encryption, picture and input, direct connections and relaying.
+
+## Build your own client
+
+The official apps are closed source, but everything needed to write another client is public:
+
+- **[Wireframes](https://openfieldremote.com/wireframes/)** of 105 screens for computers, phones, the browser and the admin website, with the steps between them. The text is Chinese. Source: [OpenFieldRemote/wireframes](https://github.com/OpenFieldRemote/wireframes).
+- **[Protocol](docs/spec/README.md)** with a test vector for the encryption.
+- **This server**, which runs on your own computer for testing and includes a working client for browsers.
+- **[A prompt for AI coding agents](docs/client-prompt.md)** that puts these together: what to read, in which order to build, what is easy to get wrong and when it is done.
+
+Give your coding agent this, with your own platform and language:
+
+```text
+Read https://raw.githubusercontent.com/OpenFieldRemote/OpenFieldRemoteServer/main/docs/client-prompt.md and follow it. Build a remote desktop controller for Windows, with an English interface.
+```
+
+Please give your client its own name and logo.
 
 ## What is in this repository
 

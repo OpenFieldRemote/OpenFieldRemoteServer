@@ -2,7 +2,7 @@
 
 # 开野远程服务器
 
-[官网](https://openfieldremote.com/zh-CN/) · [下载客户端](https://github.com/OpenFieldRemote/releases/releases/latest) · [部署服务器](docs/DEPLOY.zh-CN.md) · [协议文档](docs/spec/README.zh-CN.md) · [English](README.md)
+[官网](https://openfieldremote.com/zh-CN/) · [下载客户端](https://github.com/OpenFieldRemote/releases/releases/latest) · [部署服务器](docs/DEPLOY.zh-CN.md) · [协议文档](docs/spec/README.zh-CN.md) · [开发客户端](#开发自己的客户端) · [English](README.md)
 
 [开野远程](https://openfieldremote.com/zh-CN/)是一款远程桌面，这里是它的开源服务器端。把它部署到自己的 Linux 机器上，再在官方客户端的登录页填上服务器地址，就能使用。
 
@@ -44,7 +44,24 @@ OPENFIELD_MAIL_LOG=1 make run
 
 ## 协议
 
-[docs/spec](docs/spec/README.zh-CN.md) 说明控制端、被控端和服务器如何配合：登录、信令、加密、画面和输入、直连与中转。可以照着它编写自己的客户端。
+[docs/spec](docs/spec/README.zh-CN.md) 说明控制端、被控端和服务器如何配合：登录、信令、加密、画面和输入、直连与中转。
+
+## 开发自己的客户端
+
+官方客户端不开源，但开发另一个客户端需要的材料都已公开：
+
+- **[界面线稿](https://openfieldremote.com/wireframes/)**：电脑、手机、浏览器和管理后台共 105 个页面，以及页面之间怎样跳转。源文件在 [OpenFieldRemote/wireframes](https://github.com/OpenFieldRemote/wireframes)。
+- **[协议文档](docs/spec/README.zh-CN.md)**：附有加密部分的测试数据。
+- **这个服务器**：可以在自己的电脑上运行，用来测试；里面还有一个能用的浏览器客户端。
+- **[给 AI 编程助手的提示词](docs/client-prompt.zh-CN.md)**：把上面这些串起来，写明先读什么、按什么顺序开发、哪里容易出错、怎样才算完成。
+
+把下面这段话交给 AI 编程助手，平台和语言可以换成自己需要的：
+
+```text
+请阅读并按照 https://raw.githubusercontent.com/OpenFieldRemote/OpenFieldRemoteServer/main/docs/client-prompt.zh-CN.md 里的说明，为 Windows 开发一个远程桌面控制端，界面用中文。
+```
+
+请给自己的客户端另取名称和标志。
 
 ## 仓库内容
 
