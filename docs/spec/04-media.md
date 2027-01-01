@@ -129,6 +129,16 @@ After `secure_ready`, and whenever something changes, the host sends `screen_dis
 
 The Viewer selects a display with `screen_display` and `displayIndex` 0..15. The host answers with a new `screen_displays` and a higher display epoch, or with `screen_display_failed` and `errorCode` `display_busy`, `display_invalid` or `display_switch_failed`.
 
+### A temporary display for a phone
+
+A host that can add a display to the computer sends `phoneScreen` `available` in `screen_displays`, only to sessions with control. The Viewer may then send `screen_phone` with `width` and `height` in points. Both are even, the short side is at least 525, the long side is 800 to 2560 and at most three times the short side. The display has twice as many pixels in each direction. The host adds it, selects it, moves the frontmost window onto it and answers with a new `screen_displays` with `phoneScreen` `active`. Windows the user switches to later follow.
+
+A new `screen_phone` with another size changes the shape of the display in place, for example after the phone was turned. The display epoch increases.
+
+While the computer shows its lock screen, the host selects the main display, where the password field is, and sends `screen_displays` without `phoneScreen`. The temporary display stays. After unlocking the host selects it again and sends `active`, or `available` when none was open. A size received in between is applied then.
+
+The display ends, and the windows go back, when the Viewer sends `screen_phone` without a size, selects another display, loses control or disconnects. A host has one such display at a time. A refusal is a `screen_display_failed` with `errorCode` `phone_screen_invalid`, `phone_screen_unavailable`, `phone_screen_busy` or `phone_screen_failed`. Hosts that do not send `phoneScreen` do not know the message. Currently only the macOS host offers it.
+
 `screen_permission_denied` means that the operating system does not allow the host to capture the screen.
 
 ## Pausing and progress

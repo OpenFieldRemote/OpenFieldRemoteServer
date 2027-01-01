@@ -27,6 +27,8 @@ After the handshake, the server ignores most unknown types and invalid messages 
 2. The Agent sends `agent_hello` within 30 seconds.
 3. The server answers `agent_ready`, or `error` and closes.
 
+The Agent must not compare `expiresAt` with its own clock, which may be wrong. The server enforces this deadline. The Agent derives the server's present time from it (`expiresAt` minus 30 seconds) and uses that time for every later deadline that the server sets, such as those of session requests, grants and assistance codes.
+
 ```json
 {"type":"agent_challenge","challenge":"<32 bytes>","expiresAt":1767225630}
 ```
@@ -349,7 +351,8 @@ These types appear only as the decrypted JSON inside an envelope or on the match
 | `screen_demand` | V→A | `demand` (`active` or `suspended`), `revision` (1 to 2^53−1). |
 | `screen_demand_status` | A→V | `demand`, `revision`, `resumeAfterCaptureId`. A refused request gives `screen_demand_failed` with `revision` and `errorCode`. |
 | `screen_display` | V→A | `displayIndex`, from 0. |
-| `screen_displays` | A→V | `displays`: `[{index,width,height,main?}]`, `displayIndex?`, `displayEpoch`. |
+| `screen_displays` | A→V | `displays`: `[{index,width,height,main?}]`, `displayIndex?`, `displayEpoch`, `phoneScreen?` (`available` or `active`). |
+| `screen_phone` | V→A | `width`, `height` in points. Asks for a temporary display of this size. Without both fields it ends. Only after `phoneScreen` was offered. See [04](04-media.md). |
 | `screen_display_failed` | A→V | `errorCode`, `error`. |
 | `screen_permission_denied` | A→V | No other fields. The host system does not allow screen capture. |
 | `screen_delivery_feedback` | V→A | In `secure_feedback`, at most once per second. `feedbackIntervalMs` (750 to 5000), `receivedBytes?`, `receivedFrames?`, `frameGaps?` (at most 128), `rttMs?`, `lastCaptureId?`, `displayEpoch`. |

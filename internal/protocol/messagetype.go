@@ -143,6 +143,7 @@ const (
 	MessageTypeScreenKeyframe          = "screen_keyframe"
 	MessageTypeScreenMediaTransport    = "screen_media_transport"
 	MessageTypeScreenMeta              = "screen_meta"
+	MessageTypeScreenPhone             = "screen_phone"
 	MessageTypeScreenPipelineSubscribe = "screen_pipeline_subscribe"
 	MessageTypeScreenQuality           = "screen_quality"
 	MessageTypeScreenQualityFailed     = "screen_quality_failed"

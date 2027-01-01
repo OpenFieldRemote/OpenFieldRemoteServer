@@ -274,6 +274,7 @@ type Message struct {
 	Height                  int      `json:"height,omitempty"`
 	DisplayIndex            int      `json:"displayIndex,omitempty"`
 	DisplayEpoch            uint64   `json:"displayEpoch,omitempty"`
+	PhoneScreen             string   `json:"phoneScreen,omitempty"`
 	StreamPreference        string   `json:"streamPreference,omitempty"`
 	ResolutionPreference    string   `json:"resolutionPreference,omitempty"`
 	FrameRatePreference     int      `json:"frameRatePreference,omitempty"`

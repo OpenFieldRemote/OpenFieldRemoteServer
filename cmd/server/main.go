@@ -53,7 +53,7 @@ import (
 	"github.com/OpenFieldRemote/OpenFieldRemoteServer/sdk/provider"
 )
 
-const version = "0.7.30"
+const version = "0.7.31"
 
 const sessionCookieName = "openfield_session"
 

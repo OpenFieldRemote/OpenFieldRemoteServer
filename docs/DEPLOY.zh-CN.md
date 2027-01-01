@@ -13,7 +13,7 @@
 用 root 下载对应架构的安装包并校验：
 
 ```sh
-version=0.7.30   # 最新版本见 Releases 页面
+version=0.7.31   # 最新版本见 Releases 页面
 arch=amd64   # 或 arm64
 curl -fLO https://github.com/OpenFieldRemote/OpenFieldRemoteServer/releases/download/v$version/OpenFieldRemote-server-$version-linux-$arch.tar.gz
 curl -fLO https://github.com/OpenFieldRemote/OpenFieldRemoteServer/releases/download/v$version/SHA256SUMS
